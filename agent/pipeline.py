@@ -83,13 +83,18 @@ async def reply(llm: Llm, tts: Tts, messages: list[dict[str, str]], mode: str,
 
     async def speak() -> TtsError | None:
         while (sentence := await sentences.get()) is not None:
+            rate, pcm = 0, b""
             try:
                 async with contextlib.aclosing(tts.synthesize(sentence)) as chunks:
-                    async for rate, pcm in chunks:
-                        timing.mark("first_audio")
-                        await on_audio(rate, pcm)
+                    async for rate, chunk in chunks:  # noqa: B007
+                        pcm += chunk
             except TtsError as e:
                 return e
+            if pcm:
+                # Gửi trọn câu: các mẩu 0,1 giây tới gần như cùng lúc, mà trình duyệt đổi tần số từng mẩu
+                # riêng rẽ thì có thể nghe lách tách ở chỗ nối.
+                timing.mark("first_audio")
+                await on_audio(rate, pcm)
         return None
 
     splitter = SentenceSplitter()
