@@ -45,7 +45,7 @@ main > * { margin: 0; overflow-wrap: anywhere; }
 .user { align-self: flex-end; background: var(--accent); color: var(--on-accent); border-bottom-right-radius: .2rem; }
 .bot { align-self: flex-start; background: var(--panel); border: 1px solid var(--line); border-bottom-left-radius: .2rem; }
 .bot.stopped::after { content: " (đã dừng)"; color: var(--muted); }
-.timing { font-size: .8125rem; color: var(--muted); margin-top: -.5rem; font-variant-numeric: tabular-nums; }
+.timing, .source { font-size: .8125rem; color: var(--muted); margin-top: -.5rem; font-variant-numeric: tabular-nums; }
 .error { color: var(--bad); }
 
 footer {

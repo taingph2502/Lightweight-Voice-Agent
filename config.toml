@@ -1,4 +1,4 @@
-# Đường dẫn tính từ thư mục gốc dự án. Biến môi trường OLLAMA_URL, TTS_HOST, TTS_PORT ghi đè giá trị ở đây.
+# Đường dẫn tính từ thư mục gốc dự án. Biến môi trường OLLAMA_URL, TTS_HOST, TTS_PORT, RAG_FOLDER ghi đè giá trị ở đây.
 
 [server]
 # Tên máy được phép mở WebSocket từ trình duyệt. Thêm tên máy Tailscale khi dùng điện thoại.
@@ -29,6 +29,13 @@ default_mode = "fast"
 [llm.modes]
 fast = "qwen3:1.7b"
 quality = "hf.co/unsloth/Qwen3.5-4B-GGUF:Q4_K_M"
+
+[rag]
+folder = "tai_lieu"       # đổi thư mục là đổi lĩnh vực; ví dụ "tai_lieu/thu_vien". Rỗng hoặc không có file: trả lời tự do
+model_dir = "models/e5-small"
+cache = "data/rag_cache"
+top_k = 3
+min_score = 0.82          # điểm e5 luôn cao (0,75–0,93), ngưỡng này chỉ chặn câu lạc đề rõ rệt
 
 [tts]
 host = "127.0.0.1"

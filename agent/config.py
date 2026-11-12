@@ -43,6 +43,15 @@ class LlmConfig:
 
 
 @dataclass(frozen=True)
+class RagConfig:
+    folder: Path
+    model_dir: Path
+    cache: Path
+    top_k: int
+    min_score: float
+
+
+@dataclass(frozen=True)
 class TtsConfig:
     host: str
     port: int
@@ -55,19 +64,24 @@ class Config:
     vad: VadConfig
     asr: AsrConfig
     llm: LlmConfig
+    rag: RagConfig
     tts: TtsConfig
 
 
 def load_config(path: Path = ROOT / "config.toml") -> Config:
     raw = tomllib.loads(path.read_text(encoding="utf-8"))
-    server, vad, asr, llm, tts = (raw[k] for k in ("server", "vad", "asr", "llm", "tts"))
+    server, vad, asr, llm, rag, tts = (raw[k] for k in ("server", "vad", "asr", "llm", "rag", "tts"))
     server["allowed_hosts"] = tuple(server["allowed_hosts"])
     server["timing_log"] = ROOT / server["timing_log"]
     vad["model"] = ROOT / vad["model"]
     asr["model_dir"] = ROOT / asr["model_dir"]
     llm["url"] = os.environ.get("OLLAMA_URL", llm["url"]).rstrip("/")
+    rag["folder"] = ROOT / os.environ.get("RAG_FOLDER", rag["folder"])
+    rag["model_dir"] = ROOT / rag["model_dir"]
+    rag["cache"] = ROOT / rag["cache"]
     tts["host"] = os.environ.get("TTS_HOST", tts["host"])
     tts["port"] = int(os.environ.get("TTS_PORT", tts["port"]))
     if llm["default_mode"] not in llm["modes"]:
         raise ValueError(f"default_mode '{llm['default_mode']}' không có trong [llm.modes]")
-    return Config(ServerConfig(**server), VadConfig(**vad), AsrConfig(**asr), LlmConfig(**llm), TtsConfig(**tts))
+    return Config(ServerConfig(**server), VadConfig(**vad), AsrConfig(**asr), LlmConfig(**llm), RagConfig(**rag),
+                  TtsConfig(**tts))

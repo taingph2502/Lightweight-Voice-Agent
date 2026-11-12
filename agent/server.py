@@ -1,5 +1,6 @@
 """Máy chủ web: uv run python -m agent.server"""
 
+import argparse
 import asyncio
 import json
 import logging
@@ -63,7 +64,7 @@ def create_app(engine: Engine | None = None) -> FastAPI:
     async def health() -> JSONResponse:
         asr = ({"ok": True, "detail": "sẵn sàng"} if engine.asr else {"ok": False, "detail": engine.asr_error})
         llm, tts = await asyncio.gather(engine.llm.health(engine.cfg.llm.default_mode), engine.tts.health())
-        services = {"asr": asr, "llm": llm, "tts": tts}
+        services = {"asr": asr, "rag": engine.rag_health(), "llm": llm, "tts": tts}
         ok = all(s["ok"] for s in services.values())
         return JSONResponse({"status": "ok" if ok else "degraded", "services": services}, 200 if ok else 503)
 
@@ -98,11 +99,15 @@ def create_app(engine: Engine | None = None) -> FastAPI:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=8000)
+    args = parser.parse_args()
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8", line_buffering=True)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
-    uvicorn.run(create_app(), host="127.0.0.1", port=8000, ws_max_size=1 << 20, log_config=None)
+    uvicorn.run(create_app(), host=args.host, port=args.port, ws_max_size=1 << 20, log_config=None)
 
 
 if __name__ == "__main__":

@@ -8,8 +8,10 @@ dependencies = [
     "fastapi>=0.115",
     "httpx>=0.27",
     "numpy>=2",
+    "onnxruntime>=1.32.0",
     "sherpa-onnx==2.0.4",
     "soundfile>=0.13",
+    "tokenizers>=1.0.1",
     "uvicorn[standard]>=0.30",
     "vietnote-asr",
     "wyoming==1.12.0",
@@ -17,9 +19,15 @@ dependencies = [
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.8"]
+eval = [
+    "matplotlib>=3.11.2",
+    "onnx>=1.24.0",
+    "pyarrow>=27.0.0",
+]
 
 [tool.uv]
 package = false
+default-groups = ["dev", "eval"]
 
 [tool.uv.sources]
 vietnote-asr = { git = "https://github.com/kaisye/vietnote-asr", rev = "aacfa6c5370a56f6a4b34fca06badf4be3e956c0" }
