@@ -61,7 +61,8 @@ class Vad:
             events.append(SpeechStart())
         while not self._vad.empty():
             # Lấy tới mẫu hiện tại thay vì dừng ở cuối đoạn của VAD: giữ lại phụ âm cuối nói nhỏ.
-            begin = max(self._vad.front.start - self._pre - self._base, 0)
+            segment = self._vad.front
+            begin = max(segment.start - self._pre - self._base, 0)
             self._vad.pop()
             events.append(SpeechEnd(self._history[begin:].copy()))
             self._speaking = False
