@@ -17,6 +17,8 @@ let minTurn = 0; // bỏ mọi thứ thuộc lượt cũ hơn
 let muted = false; // từ lúc bấm Dừng tới khi máy chủ xác nhận
 let mic = null; // { stream, node, analyser }
 let retry = 500;
+let reconnectTimer;
+let wakeLock;
 
 // ---- phát âm thanh
 
@@ -67,6 +69,11 @@ async function openAudio() {
     ctx = new AudioContext();
     player.analyser = ctx.createAnalyser();
     player.analyser.connect(ctx.destination);
+    // Điện thoại tạm dừng âm thanh khi có cuộc gọi hoặc khi chuyển ứng dụng.
+    ctx.onstatechange = () => {
+      if (ctx.state !== "running" && mic) $("state").textContent = "Âm thanh bị tạm dừng, chạm để tiếp tục";
+      else setState(state);
+    };
   }
   await ctx.resume();
 }
@@ -95,6 +102,7 @@ async function micOn() {
       showError("Mic đã bị ngắt. Kiểm tra thiết bị rồi bật lại.");
     };
     mic = { stream, source, node, analyser };
+    keepAwake();
     send({ type: "start" });
   } catch (e) {
     showError(e.name === "NotAllowedError"
@@ -110,8 +118,19 @@ function micOff() {
   mic.source.disconnect();
   mic.node.port.onmessage = null;
   mic = null;
+  wakeLock?.release();
+  wakeLock = null;
   send({ type: "mic_off" });
   showMic();
+}
+
+// Màn hình tắt thì điện thoại ngắt mic, nên giữ sáng trong lúc bật mic.
+async function keepAwake() {
+  try {
+    wakeLock = await navigator.wakeLock?.request("screen");
+  } catch {
+    wakeLock = null; // pin yếu hoặc trình duyệt không cho; vẫn dùng được
+  }
 }
 
 function showMic() {
@@ -126,10 +145,12 @@ function send(msg) {
 }
 
 function connect() {
+  clearTimeout(reconnectTimer);
   ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
   ws.binaryType = "arraybuffer";
   ws.onopen = () => {
     retry = 500;
+    if (turn) add("timing", "Đã nối lại. Trợ lý không còn nhớ các câu trước đó.");
     turn = minTurn = 0; // phiên mới đếm lượt lại từ đầu
     muted = false;
     setState("idle");
@@ -140,7 +161,7 @@ function connect() {
   ws.onclose = () => {
     player.flush();
     setState("offline");
-    setTimeout(connect, retry);
+    reconnectTimer = setTimeout(connect, retry);
     retry = Math.min(retry * 2, 8000);
   };
 }
@@ -219,7 +240,7 @@ function showTiming({ ms, vad_wait_ms }) {
   if (ms.first_audio === undefined) return;
   const s = (v) => `${(v / 1000).toFixed(2).replace(".", ",")} giây`;
   const waited = vad_wait_ms ? `, gồm ${s(vad_wait_ms)} chờ hết câu` : "";
-  add("timing", `Có tiếng sau ${s(ms.first_audio + vad_wait_ms)}${waited}`);
+  add("timing", `Có tiếng sau khoảng ${s(ms.first_audio + vad_wait_ms)}${waited}`);
 }
 
 function showError(message) {
@@ -286,6 +307,16 @@ $("form").onsubmit = async (e) => {
   await openAudio();
 };
 $("mode").onchange = () => send({ type: "mode", mode: $("mode").value });
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible") return;
+  if (ws.readyState === WebSocket.CLOSED) connect();
+  ctx?.resume();
+  if (mic) keepAwake(); // hệ điều hành tự bỏ khóa khi trang bị ẩn
+});
+document.addEventListener("pointerdown", () => {
+  if (ctx && ctx.state !== "running") ctx.resume();
+});
 
 connect();
 checkHealth();

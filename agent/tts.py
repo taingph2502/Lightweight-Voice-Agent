@@ -44,5 +44,5 @@ class Tts:
                         voices = [v.name for p in Info.from_event(event).tts for v in p.voices]
                         return {"ok": bool(voices), "detail": f"{len(voices)} giọng"}
         except (OSError, TimeoutError) as e:
-            return {"ok": False, "detail": f"không gọi được, chạy: docker compose up -d tts ({type(e).__name__})"}
+            return {"ok": False, "detail": f"không gọi được, chạy: docker compose up -d ({type(e).__name__})"}
         return {"ok": False, "detail": "dịch vụ giọng đọc không trả thông tin"}
