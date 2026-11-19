@@ -11,7 +11,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from agent.config import load_config
+from agent.config import ROOT, load_config
 from eval.common import RESULTS, utf8
 from eval.data import EMPTY, NOISES
 
@@ -122,7 +122,8 @@ Số thuật ngữ được chấm trên số được gán nhãn: {terms}. Nhã
 
 - VietNote có thể đã được huấn luyện trên ViMedCSS. Tỷ lệ đúng thuật ngữ của nó ở tập `test` chênh nhiều so với tập
   `hard`, còn Zipformer-vi chênh ít hơn nhiều. Vì vậy số ở `hard` đáng tin hơn số ở `test`.
-- FLEURS nằm trong dữ liệu huấn luyện của cả hai model, nên WER ở đó không cho biết model làm tốt tới đâu trên giọng mới.
+- FLEURS có trong dữ liệu huấn luyện của cả hai model: VietNote ghi rõ là phần train, Zipformer-vi không nói phần nào. Ở
+  đây đo phần test, nhưng cùng nguồn và cùng kiểu đọc, nên WER ở đó đẹp hơn khi gặp giọng mới.
 - Một số clip ViMedCSS có vẻ bị cắt mất vài từ cuối so với câu chuẩn, làm WER của mọi model cao hơn thực tế.
 - Đã bỏ {len(EMPTY)} clip của tập `test` không có tiếng ngay từ bộ gốc (dài 0 giây hoặc toàn số 0).
 - ViMedCSS chỉ có chủ đề y tế. Kết quả không nói trước được các từ như "wifi" hay "docker".
@@ -280,6 +281,30 @@ def read(name: str) -> dict | None:
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
 
+def readme_block(asr: dict, noise: dict, endpoint: dict, latency: dict, chosen: float) -> str:
+    v, z = (asr["models"][m] for m in ("vietnote-int8", "zipformer"))
+    rows = [[f"WER, {SPLITS[s]}", ci(v[s]["wer"]), ci(z[s]["wer"])] for s in SPLITS]
+    rows += [[f"Đúng thuật ngữ tiếng Anh, {SPLITS[s]}", ci(v[s]["terms"]), ci(z[s]["terms"])] for s in ("test", "hard")]
+    speed = [[MODES[m], f"{num(t['p50'] / 1000, 2)} giây", f"{num(t['p95'] / 1000, 2)} giây"]
+             for m, d in latency["modes"].items() for t in [d["total"]]]
+    worst = noise["noise"]["PCAFETER"]["5"]["wer_change"]
+    cut = endpoint["sets"]["short"]["thresholds"][str(chosen)]["cut"]
+    return (table(["Nhận dạng", "VietNote int8 (đang dùng)", "Zipformer-vi int8"], rows) + "\n"
+            + table(["Từ lúc ngừng nói tới tiếng đầu tiên", "p50", "p95"], speed) + "\n"
+            + f"- Tiếng ồn quán ăn ở SNR 5 dB làm WER đổi {change(worst)} điểm %.\n"
+            + f"- Ngưỡng im lặng {num(chosen)} giây cắt ngang {ci(cut)} câu ngắn.\n")
+
+
+def update_readme(block: str) -> None:
+    path = ROOT / "README.md"
+    head, begin, rest = path.read_text(encoding="utf-8").partition("<!-- ket-qua: eval/report.py ghi -->\n")
+    _, end, tail = rest.partition("<!-- het-ket-qua -->")
+    if not begin or not end:
+        raise SystemExit("README.md thiếu dấu ket-qua / het-ket-qua")
+    path.write_text(f"{head}{begin}{block}{end}{tail}", encoding="utf-8", newline="\n")
+    print("đã cập nhật bảng trong README.md")
+
+
 def main() -> None:
     utf8()
     asr, speed, noise, endpoint, latency = (read(n) for n in ("asr", "quantize", "noise", "endpoint", "latency"))
@@ -301,6 +326,8 @@ def main() -> None:
     out = RESULTS / "BAO_CAO.md"
     out.write_text("\n".join([head, *(s for s in sections if s)]), encoding="utf-8", newline="\n")
     print(f"đã ghi {out}")
+    if not missing and not asr["limit"]:  # bản chạy thử không được ghi đè số thật trong README
+        update_readme(readme_block(asr, noise, endpoint, latency, load_config().vad.min_silence))
 
 
 if __name__ == "__main__":

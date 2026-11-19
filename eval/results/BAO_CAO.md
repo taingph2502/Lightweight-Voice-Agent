@@ -23,7 +23,8 @@ Số thuật ngữ được chấm trên số được gán nhãn: ViMedCSS test
 
 - VietNote có thể đã được huấn luyện trên ViMedCSS. Tỷ lệ đúng thuật ngữ của nó ở tập `test` chênh nhiều so với tập
   `hard`, còn Zipformer-vi chênh ít hơn nhiều. Vì vậy số ở `hard` đáng tin hơn số ở `test`.
-- FLEURS nằm trong dữ liệu huấn luyện của cả hai model, nên WER ở đó không cho biết model làm tốt tới đâu trên giọng mới.
+- FLEURS có trong dữ liệu huấn luyện của cả hai model: VietNote ghi rõ là phần train, Zipformer-vi không nói phần nào. Ở
+  đây đo phần test, nhưng cùng nguồn và cùng kiểu đọc, nên WER ở đó đẹp hơn khi gặp giọng mới.
 - Một số clip ViMedCSS có vẻ bị cắt mất vài từ cuối so với câu chuẩn, làm WER của mọi model cao hơn thực tế.
 - Đã bỏ 5 clip của tập `test` không có tiếng ngay từ bộ gốc (dài 0 giây hoặc toàn số 0).
 - ViMedCSS chỉ có chủ đề y tế. Kết quả không nói trước được các từ như "wifi" hay "docker".
