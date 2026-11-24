@@ -14,7 +14,9 @@ from tokenizers import Padding, Tokenizer, Truncation
 log = logging.getLogger("lrva")
 
 MAX_WORDS = 200
-VERSION = "1"  # tăng khi đổi cách cắt đoạn hoặc model, để cache cũ bị bỏ
+VERSION = "2"  # tăng khi đổi cách cắt đoạn hoặc model, để cache cũ bị bỏ
+# Hết câu hoặc xuống dòng, nhưng không tách số khoản ("1.", "3a.") khỏi nội dung của nó.
+_BREAK = re.compile(r"(?<=[.!?])(?<!\d\.)(?<!\d[a-z]\.)\s+|\n+")
 _HEADING = re.compile(r"^(#{1,6})\s+(.*)$")
 # Câu nối tiếp thường ngắn và mở đầu, hoặc có đại từ, trỏ về câu trước.
 _FOLLOW_UP = re.compile(r"^(thế|vậy|còn|rồi|nếu vậy|thì sao)\b|\b(nó|cái đó|cái này|chỗ đó|ở đó|cái nào)\b", re.I)
@@ -41,7 +43,7 @@ def split_document(file: str, text: str) -> list[Passage]:
     def close() -> None:
         heading = " - ".join(t for _, t in path)
         words: list[str] = []
-        for piece in re.split(r"(?<=[.!?])\s+|\n+", "\n".join(body)):
+        for piece in _BREAK.split("\n".join(body)):
             new = piece.split()
             if words and len(words) + len(new) > MAX_WORDS:
                 passages.append(Passage(file, heading, " ".join(words)))

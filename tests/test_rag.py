@@ -20,6 +20,12 @@ def test_long_section_is_split_without_losing_words():
     assert " ".join(p.text for p in parts) == text
 
 
+def test_clause_number_stays_with_its_text():
+    clause = " ".join(["từ"] * 150)
+    parts = split_document("a.md", f"## Điều 1. Nghỉ\n1. {clause}.\n2. {clause}.\n3a. {clause}.")
+    assert [p.text[:5] for p in parts] == ["1. từ", "2. từ", "3a. t"]
+
+
 @pytest.mark.parametrize(("text", "expected"), [
     ("Thế còn tầng ba?", True), ("Còn máy in tầng ba thì sao?", True), ("Nó giá bao nhiêu?", True),
     ("Mật khẩu wifi khách lấy ở đâu?", False), ("Máy in hỏng thì gọi ai?", False),

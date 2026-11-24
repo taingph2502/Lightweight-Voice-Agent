@@ -49,4 +49,8 @@ Based on VietNote ASR (https://github.com/kaisye/vietnote-asr)
 
 ## Tài liệu mẫu
 
-`tai_lieu/` và `tests/cau_hoi_tai_lieu.json` do AI soạn. Mọi tên, số và giá trong đó đều bịa.
+`tests/tai_lieu_mau/` và `tests/cau_hoi_tai_lieu.json` do AI soạn. Mọi tên, số và giá trong đó đều bịa.
+
+## Quy định lao động
+
+`tai_lieu/lao_dong/` được trích từ văn bản đăng trên [Công báo](https://congbao.chinhphu.vn). Văn bản quy phạm pháp luật không thuộc đối tượng được bảo hộ quyền tác giả (Điều 15 Luật Sở hữu trí tuệ). Nguồn, số hiệu, mã SHA-256 và những phần đã bỏ hoặc hợp nhất nằm trong [nguon.json](tai_lieu/lao_dong/nguon.json).

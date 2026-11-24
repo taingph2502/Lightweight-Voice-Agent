@@ -109,9 +109,23 @@ Bật HTTPS Certificates sẽ đưa tên máy và tên mạng tailnet vào nhậ
 
 ## Đổi tài liệu
 
-Đặt file `.md` hoặc `.txt` (UTF-8) vào `tai_lieu/`, hoặc trỏ `folder` trong mục `[rag]` của `config.toml` tới một thư mục con như `tai_lieu/thu_vien`, rồi khởi động lại. Không có đoạn nào đủ liên quan thì trợ lý nói "Tôi không tìm thấy trong tài liệu". Thư mục rỗng thì trợ lý trả lời tự do bằng kiến thức của model, dễ sai hơn.
+Đặt file `.md` hoặc `.txt` (UTF-8) vào `tai_lieu/`, rồi trỏ `folder` trong mục `[rag]` của `config.toml` tới thư mục đó và khởi động lại. Không có đoạn nào đủ liên quan thì trợ lý nói "Tôi không tìm thấy trong tài liệu". Thư mục rỗng thì trợ lý trả lời tự do bằng kiến thức của model, dễ sai hơn.
 
-15 tài liệu mẫu trong `tai_lieu/` (văn phòng, thư viện, quán cà phê) và 20 câu hỏi trong `tests/cau_hoi_tai_lieu.json` do AI soạn để kiểm tra chức năng.
+### Quy định lao động
+
+Bộ tài liệu chính là `tai_lieu/lao_dong/`: Bộ luật Lao động, Luật Bảo hiểm xã hội, Luật Việc làm và các nghị định 145/2020, 135/2020, 399/2026, lấy từ Công báo và tách theo điều. **Đây không phải tư vấn pháp lý.** Hiệu lực được rà soát ngày 28/12/2026:
+
+- Mức lương tối thiểu trong bộ này áp dụng từ 01/01/2027.
+- Từ 01/03/2027, các Luật 52/2026/QH16 và 53/2026/QH16 sửa ba luật trên. Phải cập nhật bộ tài liệu trước ngày đó.
+- Nghị định 145/2020 chưa có bản hợp nhất, nên tên cơ quan và thẩm quyền có thể đã cũ.
+
+Nguồn và những phần đã bỏ được ghi trong [nguon.json](tai_lieu/lao_dong/nguon.json). Tạo lại bằng lệnh dưới, cần `pdftotext` (có trong Git for Windows):
+
+```powershell
+uv run python scripts/build_luat.py
+```
+
+15 tài liệu mẫu trong `tests/tai_lieu_mau/` (văn phòng, thư viện, quán cà phê) và 20 câu hỏi trong `tests/cau_hoi_tai_lieu.json` do AI soạn, dùng cho CI và phép đo độ trễ.
 
 ## Phát triển
 
