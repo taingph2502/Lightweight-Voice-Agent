@@ -20,10 +20,53 @@ def test_long_section_is_split_without_losing_words():
     assert " ".join(p.text for p in parts) == text
 
 
-def test_clause_number_stays_with_its_text():
-    clause = " ".join(["từ"] * 150)
-    parts = split_document("a.md", f"## Điều 1. Nghỉ\n1. {clause}.\n2. {clause}.\n3a. {clause}.")
-    assert [p.text[:5] for p in parts] == ["1. từ", "2. từ", "3a. t"]
+def words(n):
+    return " ".join(["từ"] * n)
+
+
+def test_long_article_is_cut_between_clauses():
+    text = f"## Điều 1. Nghỉ\n1. {words(90)}.\n2. {words(90)}.\n3a. {words(90)}.\n4. {words(90)}."
+    parts = [p.text for p in split_document("a.md", text)]
+    assert [[x.split()[0] for x in p.splitlines()] for p in parts] == [["1.", "2."], ["3a.", "4."]]
+
+
+def test_points_keep_the_sentence_that_introduces_them():
+    text = f"""## Điều 53. Thai sản
+1. {words(150)}.
+2. Lao động nam khi vợ sinh con được nghỉ như sau:
+a) 05 ngày {words(100)};
+b) 07 ngày {words(60)};
+c) 10 ngày {words(100)}.
+3. Hết."""
+    parts = [p.text for p in split_document("a.md", text)]
+    lead = "2. Lao động nam khi vợ sinh con được nghỉ như sau:"
+    assert parts[1].startswith(f"{lead}\na) 05 ngày")
+    assert parts[2].startswith(f"{lead}\nc) 10 ngày")
+    assert parts[3] == "3. Hết."
+    assert max(len(p.split()) for p in parts) <= MAX_WORDS
+
+
+def test_article_introduction_is_repeated_for_every_clause():
+    text = f"## Điều 5. Lương\nTiền lương được tính như sau:\n1. {words(150)}.\n2. {words(150)}."
+    parts = [p.text for p in split_document("a.md", text)]
+    assert [p.splitlines()[0] for p in parts] == ["Tiền lương được tính như sau:"] * 2
+
+
+def test_nested_points_keep_both_introductions():
+    text = f"## Điều 89\n5. Quy định riêng:\nd) Không báo trước khi:\nd1) {words(120)};\nd2) {words(120)}."
+    parts = [p.text for p in split_document("a.md", text)]
+    assert [p.splitlines()[:2] for p in parts] == [["5. Quy định riêng:", "d) Không báo trước khi:"]] * 2
+
+
+def test_long_introduction_is_not_repeated_whole():
+    text = f"## Điều 5\n1. {words(100)}. Trường hợp gồm:\na) {words(120)};\nb) {words(120)}."
+    parts = [p.text for p in split_document("a.md", text)]
+    assert parts[0].startswith("1. từ")
+    assert [p.splitlines()[0] for p in parts[1:]] == ["Trường hợp gồm:"] * 2
+
+    text = f"## Điều 8\n3. Thời gian tính trợ cấp {words(100)}, trong đó:\na) {words(120)};\nb) {words(120)}."
+    parts = [p.text for p in split_document("a.md", text)]
+    assert [p.splitlines()[0][:25] for p in parts[-2:]] == ["3. Thời gian tính trợ cấp"] * 2
 
 
 @pytest.mark.parametrize(("text", "expected"), [
