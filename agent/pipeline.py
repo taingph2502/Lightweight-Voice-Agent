@@ -2,10 +2,12 @@
 
 import asyncio
 import contextlib
+import re
 import time
 from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
 from dataclasses import dataclass, field
 
+import numpy as np
 from vnasr.itn import spoken_to_digits
 
 from agent.asr import Asr
@@ -14,7 +16,7 @@ from agent.llm import Llm
 from agent.rag import Embedder, Passage, Rag
 from agent.text_vi import SentenceSplitter, clean
 from agent.tts import Tts, TtsError
-from agent.vad import Vad
+from agent.vad import RATE, Vad
 
 SYSTEM = (
     "Bạn là trợ lý giọng nói tiếng Việt. Trả lời bằng tiếng Việt, tự nhiên, tối đa hai câu ngắn, "
@@ -29,7 +31,8 @@ RAG_SYSTEM = (
     "Tôi không tìm thấy trong tài liệu.\n\nTÀI LIỆU:\n"
 )
 NOT_FOUND = "Tôi không tìm thấy trong tài liệu."
-SOURCE_MARGIN = 0.01  # chỉ nêu nguồn có điểm sát đoạn tốt nhất
+_REFUSED = re.compile(r"không (tìm thấy|có thông tin|đề cập|nêu)", re.I)
+SOURCE_MARGIN = 0.05  # chỉ nêu nguồn có điểm sát đoạn tốt nhất; hẹp hơn thì hay bỏ sót đúng điều luật đã dùng
 
 OnToken = Callable[[str], Awaitable[None]]
 OnAudio = Callable[[int, bytes], Awaitable[None]]
@@ -63,7 +66,7 @@ class Engine:
         try:
             self.rag = Rag(r.folder, Embedder(r.model_dir), r.cache, r.top_k, r.min_score)
         except Exception as e:  # onnxruntime có lớp lỗi riêng, không công khai
-            self.rag_error = f"không đọc được tài liệu hoặc thiếu model e5 ({type(e).__name__}: {e})"
+            self.rag_error = f"không đọc được tài liệu hoặc thiếu model bge-m3 ({type(e).__name__}: {e})"
 
     def rag_health(self) -> dict:
         if self.rag is None:
@@ -73,7 +76,7 @@ class Engine:
 
     def new_vad(self) -> Vad:
         v = self.cfg.vad
-        return Vad(v.model, v.threshold, v.min_silence, v.min_speech, v.max_speech, v.pre_roll)
+        return Vad(v.model, v.threshold, v.min_silence, v.min_speech, v.max_speech, v.pre_roll, v.early_silence)
 
 
 @dataclass
@@ -94,7 +97,8 @@ def heard_to_text(transcript: str) -> str:
 
 def build_messages(history: Sequence[tuple[str, str]], text: str,
                    passages: Sequence[Passage] = ()) -> list[dict[str, str]]:
-    system = RAG_SYSTEM + "\n\n".join(p.content for p in passages) if passages else SYSTEM
+    # Đoạn khớp nhất đặt cuối, sát câu hỏi: model 1,7B trả lời đúng nhiều hơn hẳn so với đặt đầu.
+    system = RAG_SYSTEM + "\n\n".join(p.content for p in reversed(passages)) if passages else SYSTEM
     messages = [{"role": "system", "content": system}]
     for user, assistant in history:
         messages += [{"role": "user", "content": user}, {"role": "assistant", "content": assistant}]
@@ -117,12 +121,60 @@ async def think(engine: Engine, history: Sequence[tuple[str, str]], question: st
     timing.mark("rag")
     if not hits:
         return _fixed(NOT_FOUND), []
-    messages = build_messages(history, question, [p for _, p in hits])
-    return engine.llm.stream(messages, mode), [p for score, p in hits if score >= hits[0][0] - SOURCE_MARGIN]
+    passages = [p for _, p in hits]
+    sources = [p for score, p in hits if score >= hits[0][0] - SOURCE_MARGIN]
+    return engine.llm.stream(build_messages(history, question, passages), mode), sources
+
+
+class Draft:
+    """Nghe, tra tài liệu và sinh chữ trước khi chắc người dùng đã nói xong. Chưa gửi gì ra ngoài.
+
+    Người dùng nói tiếp thì `cancel`, không để lại dấu vết. Nói xong thật thì dùng `question`, `tokens` và `sources`.
+    """
+
+    def __init__(self, engine: Engine, audio: np.ndarray, history: Sequence[tuple[str, str]], mode: str,
+                 early: bool = False) -> None:
+        self.early, self.seconds = early, len(audio) / RATE
+        self.timing = Timing()
+        self.sources: list[Passage] = []
+        self._ready: asyncio.Future[str] = asyncio.get_running_loop().create_future()
+        self._queue: asyncio.Queue[str | None] = asyncio.Queue()
+        self._task = asyncio.create_task(self._work(engine, audio, list(history), mode))
+
+    async def _work(self, engine: Engine, audio: np.ndarray, history: list[tuple[str, str]], mode: str) -> None:
+        try:
+            question = heard_to_text(await engine.asr.atranscribe(audio, RATE))
+            self.timing.mark("asr")
+            self._ready.set_result(question)
+            if question:
+                tokens, self.sources = await think(engine, history, question, mode, self.timing)
+                async with contextlib.aclosing(tokens):
+                    async for token in tokens:
+                        self.timing.mark("first_token")
+                        self._queue.put_nowait(token)
+        finally:
+            self._queue.put_nowait(None)
+
+    async def question(self) -> str:
+        await asyncio.wait({self._task, self._ready}, return_when=asyncio.FIRST_COMPLETED)
+        if not self._ready.done():
+            await self._task  # ném lỗi của khâu nghe
+        return self._ready.result()
+
+    async def tokens(self) -> AsyncIterator[str]:
+        while (token := await self._queue.get()) is not None:
+            yield token
+        await self._task  # ném lỗi nếu có
+
+    async def cancel(self) -> None:
+        self._task.cancel()
+        await asyncio.wait({self._task})
+        if not self._task.cancelled():
+            self._task.exception()  # lỗi của bản nháp bị bỏ thì không cần báo
 
 
 def refused(answer: str) -> bool:
-    return "không tìm thấy" in answer.lower()
+    return _REFUSED.search(answer) is not None
 
 
 async def reply(tokens: AsyncIterator[str], tts: Tts, on_token: OnToken, on_audio: OnAudio,

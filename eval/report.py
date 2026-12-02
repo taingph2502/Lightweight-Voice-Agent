@@ -273,7 +273,31 @@ def latency_section(data: dict) -> str:
     parts.append(table(head, rows))
     parts.append("Câu hỏi do TTS đọc, nên phép đo này chỉ nói về tốc độ, không nói về độ chính xác nghe. Số đo không gồm "
                  "mic, loa, trình duyệt và mạng ngoài; dùng qua điện thoại sẽ chậm hơn.\n")
+    if early := data.get("early_silence_ms"):
+        parts.append(f"Trợ lý bắt đầu nghe và soạn câu trả lời ngay khi im lặng {num(early / 1000)} giây, nhưng chỉ phát sau khi đủ "
+                     "ngưỡng. Vì vậy các khâu của LLM ở bảng trên gồm cả phần chờ đủ ngưỡng còn lại.\n")
     return "\n".join(parts)
+
+
+def rag_section(data: dict) -> str:
+    r, modes = data["retrieval"], data["modes"]
+    rows = [[label, *(ci(d[key]) for d in modes.values())] for key, label in (
+        ("correct", "Trả lời đúng"), ("false_refusal", "Từ chối nhầm câu có đáp án"),
+        ("refused", "Từ chối đúng câu ngoài phạm vi"), ("steps", "Đúng câu nhiều bước"))]
+    return f"""## 6. Trả lời theo tài liệu
+
+Bộ câu hỏi về quy định lao động do AI soạn, **chưa có người duyệt**: {data["questions"]} câu một bước, {data["outside"]} câu ngoài phạm vi,
+{data["steps"]} câu nhiều bước (phải áp dụng quy định vào số liệu của người hỏi). Câu hỏi đưa vào bằng chữ, nên chưa tính lỗi nghe.
+
+**Tìm tài liệu**, {r["passages"]} đoạn, lấy {r["top_k"]} đoạn, chạy CPU: đúng điều luật đứng đầu {ci(r["top1"])}; đúng điều luật có trong kết quả
+{ci(r["found"])}; ngưỡng điểm chặn được {ci(r["blocked"])} câu ngoài phạm vi, phần còn lại do LLM từ chối.
+
+{table(["Câu trả lời", *(MODES[m] for m in modes)], rows)}
+Model 4B trả lời hơi khác nhau giữa các lần chạy; số câu nhiều bước đúng dao động vài câu.
+
+Câu trả lời được chấm bằng từ khóa: có đủ con số hoặc cụm từ cần có là đúng. Cách này không bắt được phần nói thừa bị sai. Cách
+xếp tài liệu vào prompt được chọn trên một nửa bộ câu hỏi này, nên số ở đây có thể hơi đẹp.
+"""
 
 
 def read(name: str) -> dict | None:
@@ -281,7 +305,7 @@ def read(name: str) -> dict | None:
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
 
-def readme_block(asr: dict, noise: dict, endpoint: dict, latency: dict, chosen: float) -> str:
+def readme_block(asr: dict, noise: dict, endpoint: dict, latency: dict, rag: dict, chosen: float) -> str:
     v, z = (asr["models"][m] for m in ("vietnote-int8", "zipformer"))
     rows = [[f"WER, {SPLITS[s]}", ci(v[s]["wer"]), ci(z[s]["wer"])] for s in SPLITS]
     rows += [[f"Đúng thuật ngữ tiếng Anh, {SPLITS[s]}", ci(v[s]["terms"]), ci(z[s]["terms"])] for s in ("test", "hard")]
@@ -289,8 +313,11 @@ def readme_block(asr: dict, noise: dict, endpoint: dict, latency: dict, chosen: 
              for m, d in latency["modes"].items() for t in [d["total"]]]
     worst = noise["noise"]["PCAFETER"]["5"]["wer_change"]
     cut = endpoint["sets"]["short"]["thresholds"][str(chosen)]["cut"]
+    answers = [[MODES[m], ci(d["correct"]), ci(d["refused"]), ci(d["steps"])] for m, d in rag["modes"].items()]
     return (table(["Nhận dạng", "VietNote int8 (đang dùng)", "Zipformer-vi int8"], rows) + "\n"
             + table(["Từ lúc ngừng nói tới tiếng đầu tiên", "p50", "p95"], speed) + "\n"
+            + table(["Trả lời theo quy định lao động", "Đúng", "Từ chối đúng câu ngoài phạm vi", "Đúng câu nhiều bước"],
+                    answers) + "\n"
             + f"- Tiếng ồn quán ăn ở SNR 5 dB làm WER đổi {change(worst)} điểm %.\n"
             + f"- Ngưỡng im lặng {num(chosen)} giây cắt ngang {ci(cut)} câu ngắn.\n")
 
@@ -307,16 +334,18 @@ def update_readme(block: str) -> None:
 
 def main() -> None:
     utf8()
-    asr, speed, noise, endpoint, latency = (read(n) for n in ("asr", "quantize", "noise", "endpoint", "latency"))
+    asr, speed, noise, endpoint, latency, rag = (
+        read(n) for n in ("asr", "quantize", "noise", "endpoint", "latency", "rag"))
     sections = [
         asr and asr_section(asr),
         speed and quantize_section(speed, asr),
         noise and noise_section(noise),
         endpoint and endpoint_section(endpoint, load_config().vad.min_silence),
         latency and latency_section(latency),
+        rag and rag_section(rag),
     ]
-    missing = [n for n, s in zip(("nhận dạng", "lượng tử hóa", "tiếng ồn", "ngưỡng im lặng", "độ trễ"), sections,
-                                 strict=True) if not s]
+    missing = [n for n, s in zip(("nhận dạng", "lượng tử hóa", "tiếng ồn", "ngưỡng im lặng", "độ trễ", "trả lời"),
+                                 sections, strict=True) if not s]
     head = "# Báo cáo đo kiểm\n\nFile này do `eval/report.py` sinh ra từ các file JSON cùng thư mục, đừng sửa tay.\n"
     if asr and asr["limit"]:
         head += f"\n> **Bản chạy thử:** mỗi bộ dữ liệu nhận dạng chỉ lấy {asr['limit']} câu.\n"
@@ -327,7 +356,7 @@ def main() -> None:
     out.write_text("\n".join([head, *(s for s in sections if s)]), encoding="utf-8", newline="\n")
     print(f"đã ghi {out}")
     if not missing and not asr["limit"]:  # bản chạy thử không được ghi đè số thật trong README
-        update_readme(readme_block(asr, noise, endpoint, latency, load_config().vad.min_silence))
+        update_readme(readme_block(asr, noise, endpoint, latency, rag, load_config().vad.min_silence))
 
 
 if __name__ == "__main__":

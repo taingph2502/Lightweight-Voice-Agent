@@ -11,7 +11,7 @@ Dự án này phi thương mại. Kho mã không chứa model, dataset hay bản
 | [VietNote ASR](https://huggingface.co/Kaisye/VietNote-Zipformer-78M-Streaming) | Nhận dạng giọng nói | CC BY-NC-SA 4.0 | Phi thương mại. Bản tự nén cũng phải theo giấy phép này và ghi nguồn |
 | [Zipformer-30M-RNNT-6000h](https://huggingface.co/hynt/Zipformer-30M-RNNT-6000h), bản ONNX của [csukuangfj2](https://huggingface.co/csukuangfj2/sherpa-onnx-zipformer-vi-30M-int8-2026-02-09) | Mốc so sánh; container giọng đọc cũng nạp model này | CC BY-NC-ND 4.0 | Phi thương mại, không phát hành bản đã sửa |
 | [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B), [Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B) | Trả lời | Apache-2.0 | Chạy qua Ollama |
-| [multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small) | Tìm tài liệu | MIT | |
+| [bge-m3](https://huggingface.co/BAAI/bge-m3), bản ONNX int8 của [Xenova](https://huggingface.co/Xenova/bge-m3) | Tìm tài liệu | MIT | |
 | [Silero VAD](https://github.com/snakers4/silero-vad) | Phát hiện tiếng nói | MIT | |
 | [NghiTTS](https://github.com/nghimestudio/nghitts) | Giọng đọc | Kho mã kèm Apache-2.0 | Nguồn không nói rõ quyền sử dụng giọng của từng người. Đừng dùng để giả giọng ai |
 
