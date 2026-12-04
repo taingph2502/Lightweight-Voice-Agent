@@ -96,20 +96,42 @@ trợ lý, nên tỷ lệ tuyệt đối ở đây có thể cao hơn khi dùng 
 
 ## 5. Độ trễ cả hệ thống
 
-Câu hỏi gửi theo thời gian thực qua WebSocket thật, tới máy chủ chạy trực tiếp trên Windows. GPU: NVIDIA GeForce RTX 3050 Ti Laptop GPU, 4096 MiB, 464 MiB trống lúc kết thúc phép đo. Ngưỡng im lặng 0,7 giây.
+Câu hỏi gửi theo thời gian thực qua WebSocket thật, tới máy chủ chạy trực tiếp trên Windows. GPU: NVIDIA GeForce RTX 3050 Ti Laptop GPU, 4096 MiB, 520 MiB trống lúc kết thúc phép đo. Ngưỡng im lặng 0,7 giây.
 
 ![Độ trễ theo khâu](latency.png)
 
 | Khâu, p50 / p95 (ms) | Nhanh | Kỹ hơn |
 | --- | ---: | ---: |
-| Chờ hết câu, gửi nhận | 867 / 900 | 875 / 910 |
-| Nghe (ASR) | 70 / 84 | 70 / 81 |
-| Tìm tài liệu | 6 / 7 | 6 / 6 |
-| LLM: chữ đầu | 272 / 326 | 972 / 1429 |
-| LLM: đủ câu đầu | 184 / 350 | 907 / 1338 |
-| Đọc (TTS) | 171 / 262 | 234 / 401 |
-| **Tổng** | **1543 / 1737** | **3166 / 3778** |
+| Chờ hết câu, gửi nhận | 490 / 522 | 490 / 514 |
+| Nghe (ASR) | 64 / 73 | 62 / 73 |
+| Tìm tài liệu | 18 / 24 | 18 / 21 |
+| LLM: chữ đầu | 244 / 331 | 914 / 1457 |
+| LLM: đủ câu đầu | 178 / 308 | 849 / 1322 |
+| Đọc (TTS) | 143 / 219 | 228 / 424 |
+| **Tổng** | **1109 / 1287** | **2752 / 3594** |
 | Số lượt (hỏng) | 40 (0) | 40 (0) |
 | Phần model trên GPU | 100% | 50% |
 
 Câu hỏi do TTS đọc, nên phép đo này chỉ nói về tốc độ, không nói về độ chính xác nghe. Số đo không gồm mic, loa, trình duyệt và mạng ngoài; dùng qua điện thoại sẽ chậm hơn.
+
+Trợ lý bắt đầu nghe và soạn câu trả lời ngay khi im lặng 0,3 giây, nhưng chỉ phát sau khi đủ ngưỡng. Vì vậy các khâu của LLM ở bảng trên gồm cả phần chờ đủ ngưỡng còn lại.
+
+## 6. Trả lời theo tài liệu
+
+Bộ câu hỏi về quy định lao động do AI soạn, **chưa có người duyệt**: 85 câu một bước, 25 câu ngoài phạm vi,
+20 câu nhiều bước (phải áp dụng quy định vào số liệu của người hỏi). Câu hỏi đưa vào bằng chữ, nên chưa tính lỗi nghe.
+
+**Tìm tài liệu**, 1046 đoạn, lấy 3 đoạn, chạy CPU: đúng điều luật đứng đầu 71,8% (62,4–81,2); đúng điều luật có trong kết quả
+91,8% (85,9–97,6); ngưỡng điểm chặn được 40,0% (24,0–60,0) câu ngoài phạm vi, phần còn lại do LLM từ chối.
+
+| Câu trả lời | Nhanh | Kỹ hơn |
+| --- | ---: | ---: |
+| Trả lời đúng | 78,8% (70,6–87,1) | 91,8% (85,9–96,5) |
+| Từ chối nhầm câu có đáp án | 2,4% (0,0–5,9) | 4,7% (1,2–9,4) |
+| Từ chối đúng câu ngoài phạm vi | 80,0% (64,0–96,0) | 92,0% (80,0–100,0) |
+| Đúng câu nhiều bước | 20,0% (5,0–40,0) | 50,0% (30,0–70,0) |
+
+Model 4B trả lời hơi khác nhau giữa các lần chạy, nên số câu đúng dao động vài câu.
+
+Câu trả lời được chấm bằng từ khóa: có đủ con số hoặc cụm từ cần có là đúng. Cách này không bắt được phần nói thừa bị sai. Cách
+xếp tài liệu vào prompt được chọn trên một nửa bộ câu hỏi này, nên số ở đây có thể hơi đẹp.

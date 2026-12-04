@@ -12,8 +12,8 @@ from pathlib import Path
 import numpy as np
 
 from agent.llm import LlmError
-from agent.pipeline import Engine, RagError, Timing, heard_to_text, refused, reply, think
-from agent.vad import RATE, SpeechEnd, SpeechStart, Vad
+from agent.pipeline import Draft, Engine, RagError, Timing, refused, reply, think
+from agent.vad import SpeechEnd, SpeechPause, SpeechResume, SpeechStart, Vad
 
 log = logging.getLogger("lrva")
 
@@ -33,6 +33,7 @@ class Session:
         self._mic = False
         self._turn_id = 0
         self._task: asyncio.Task | None = None
+        self._draft: Draft | None = None  # câu trả lời soạn trước, trong lúc chờ chắc là đã hết câu
         self._played = asyncio.Event()
         self.state = "idle"
 
@@ -44,6 +45,7 @@ class Session:
                 await self._mic_on()
             case "mic_off":
                 self._mic = False
+                await self._drop_draft()
                 if self.state == "listening":
                     await self._set_state("idle")
             case "stop":
@@ -58,6 +60,7 @@ class Session:
                     self._played.set()
             case "mode":
                 if msg.get("mode") in self._engine.cfg.llm.modes:
+                    await self._drop_draft()
                     self._mode = msg["mode"]
             case other:
                 await self._error(f"tin không hợp lệ: {other!r}")
@@ -70,11 +73,17 @@ class Session:
         for event in self._vad.feed(pcm):
             if isinstance(event, SpeechStart):
                 await self._send_json({"type": "speech"})
+            elif isinstance(event, SpeechPause):
+                await self._drop_draft()
+                self._draft = Draft(self._engine, event.audio, self._history, self._mode, early=True)
+            elif isinstance(event, SpeechResume):
+                await self._drop_draft()
             elif isinstance(event, SpeechEnd):
                 await self._begin(event.audio)
                 return
 
     async def close(self) -> None:
+        await self._drop_draft()
         await self._cancel()
 
     # ---- trạng thái
@@ -85,6 +94,7 @@ class Session:
 
     async def _rest(self) -> None:
         """Về trạng thái nghỉ. VAD bắt đầu lại từ đầu để không dính âm thanh của lượt trước."""
+        await self._drop_draft()
         if self._mic and self._vad is not None:
             self._vad.reset()
             await self._set_state("listening")
@@ -106,6 +116,11 @@ class Session:
 
     # ---- một lượt
 
+    async def _drop_draft(self) -> None:
+        if draft := self._draft:
+            self._draft = None
+            await draft.cancel()
+
     async def _cancel(self) -> None:
         if self._task and not self._task.done():
             self._task.cancel()
@@ -114,23 +129,29 @@ class Session:
 
     async def _begin(self, question: str | np.ndarray) -> None:
         await self._cancel()
+        draft = None
+        if isinstance(question, str):
+            await self._drop_draft()
+        else:
+            draft, self._draft = self._draft or Draft(self._engine, question, self._history, self._mode), None
         self._turn_id += 1
         self._played.clear()
         await self._set_state("thinking")
-        self._task = asyncio.create_task(self._run(question, self._turn_id))
+        self._task = asyncio.create_task(self._run(draft or question, self._turn_id))
 
-    async def _run(self, question: str | np.ndarray, turn_id: int) -> None:
-        timing = Timing()
+    async def _run(self, question: str | Draft, turn_id: int) -> None:
+        draft = None if isinstance(question, str) else question
+        timing = draft.timing if draft else Timing()
         record = {"time": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "turn_id": turn_id, "mode": self._mode,
-                  "source": "text" if isinstance(question, str) else "voice", "outcome": "ok"}
+                  "source": "voice" if draft else "text", "outcome": "ok"}
         try:
-            if not isinstance(question, str):
-                record["heard_s"] = round(len(question) / RATE, 2)
-                record["vad_wait_ms"] = round(self._engine.cfg.vad.min_silence * 1000)
-                question = heard_to_text(await self._engine.asr.atranscribe(question, RATE))
-                timing.mark("asr")
+            if draft:
+                vad = self._engine.cfg.vad
+                record["heard_s"] = round(draft.seconds, 2)
+                record["vad_wait_ms"] = round((vad.early_silence if draft.early else vad.min_silence) * 1000)
+                question = await draft.question()
             if question:
-                await self._answer(question, turn_id, timing, record)
+                await self._answer(question, turn_id, timing, record, draft)
             else:
                 record["outcome"] = "empty"
                 await self._error("Tôi chưa nghe rõ, bạn nói lại nhé.")
@@ -150,9 +171,12 @@ class Session:
             await self._error("Có lỗi bên trong, xem log của máy chủ.")
             await self._rest()
         finally:
+            if draft:
+                await draft.cancel()
             write_record(self._engine.cfg.server.timing_log, record | {"ms": timing.ms})
 
-    async def _answer(self, question: str, turn_id: int, timing: Timing, record: dict) -> None:
+    async def _answer(self, question: str, turn_id: int, timing: Timing, record: dict,
+                      draft: Draft | None) -> None:
         await self._send_json({"type": "transcript", "turn_id": turn_id, "text": question})
         play_until = 0.0
 
@@ -166,8 +190,13 @@ class Session:
             play_until = max(play_until, time.monotonic()) + len(pcm) / 2 / rate
             await self._send_bytes(AUDIO_HEADER.pack(turn_id, rate) + pcm)
 
-        tokens, sources = await think(self._engine, self._history, question, self._mode, timing)
+        if draft:
+            tokens, sources = draft.tokens(), None
+        else:
+            tokens, sources = await think(self._engine, self._history, question, self._mode, timing)
         answer, tts_error = await reply(tokens, self._engine.tts, on_token, on_audio, timing)
+        if draft:
+            sources = draft.sources
         if answer:
             self._history.append((question, answer))
             if sources and not refused(answer):

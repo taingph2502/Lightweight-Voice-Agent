@@ -101,14 +101,14 @@ def test_search_threshold_cache_and_follow_up(tmp_path):
     assert [p.file for _, p in rag.search("wifi")] == ["a.md"]
     assert rag.search("không liên quan") == []
     assert [p.file for _, p in rag.search("Thế còn cái đó?", "nghỉ phép")] == ["b.txt"]
-    assert embed.calls[-1] == ["query: nghỉ phép Thế còn cái đó?"]
+    assert embed.calls[-1] == ["nghỉ phép Thế còn cái đó?"]
 
     embed.calls.clear()
     Rag(docs, embed, tmp_path / "cache", 1, 0.9)
     assert embed.calls == []  # không đổi file thì không tính lại
     (docs / "b.txt").write_text("phép mới", encoding="utf-8")
     Rag(docs, embed, tmp_path / "cache", 1, 0.9)
-    assert embed.calls == [["passage: phép mới"]]
+    assert embed.calls == [["phép mới"]]
 
 
 def test_empty_folder(tmp_path):

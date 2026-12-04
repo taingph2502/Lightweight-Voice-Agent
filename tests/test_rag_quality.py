@@ -1,4 +1,4 @@
-"""Chất lượng tìm tài liệu với model e5 thật, chỉ cần CPU. Chạy cả trên CI để chặn thay đổi làm tìm kiếm kém đi.
+"""Chất lượng tìm tài liệu với model bge-m3 thật, chỉ cần CPU. Chạy cả trên CI để chặn thay đổi làm tìm kiếm kém đi.
 
 Dùng bộ 15 tài liệu mẫu nhỏ trong tests/tai_lieu_mau, không phải bộ quy định lao động mà trợ lý đang dùng.
 """
@@ -16,7 +16,7 @@ CASES = json.loads((ROOT / "tests/cau_hoi_tai_lieu.json").read_text(encoding="ut
 # Hiện chặn được 3/5 câu không có đáp án; hai câu còn lại vượt ngưỡng điểm. Cải thiện được thì nâng số này lên.
 MIN_REFUSED = 3
 
-pytestmark = pytest.mark.skipif(not (CFG.model_dir / "model.onnx").exists(), reason="chưa tải model e5")
+pytestmark = pytest.mark.skipif(not (CFG.model_dir / "model.onnx").exists(), reason="chưa tải model bge-m3")
 
 
 @pytest.fixture(scope="module")
