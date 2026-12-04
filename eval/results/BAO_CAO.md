@@ -121,17 +121,17 @@ Trợ lý bắt đầu nghe và soạn câu trả lời ngay khi im lặng 0,3 g
 Bộ câu hỏi về quy định lao động do AI soạn, **chưa có người duyệt**: 85 câu một bước, 25 câu ngoài phạm vi,
 20 câu nhiều bước (phải áp dụng quy định vào số liệu của người hỏi). Câu hỏi đưa vào bằng chữ, nên chưa tính lỗi nghe.
 
-**Tìm tài liệu**, 1047 đoạn, lấy 3 đoạn, chạy CPU: đúng điều luật đứng đầu 71,8% (62,4–81,2); đúng điều luật có trong kết quả
+**Tìm tài liệu**, 1046 đoạn, lấy 3 đoạn, chạy CPU: đúng điều luật đứng đầu 71,8% (62,4–81,2); đúng điều luật có trong kết quả
 91,8% (85,9–97,6); ngưỡng điểm chặn được 40,0% (24,0–60,0) câu ngoài phạm vi, phần còn lại do LLM từ chối.
 
 | Câu trả lời | Nhanh | Kỹ hơn |
 | --- | ---: | ---: |
-| Trả lời đúng | 78,8% (70,6–87,1) | 94,1% (89,4–98,8) |
-| Từ chối nhầm câu có đáp án | 2,4% (0,0–5,9) | 2,4% (0,0–5,9) |
-| Từ chối đúng câu ngoài phạm vi | 80,0% (64,0–96,0) | 96,0% (88,0–100,0) |
-| Đúng câu nhiều bước | 10,0% (0,0–25,0) | 50,0% (30,0–70,0) |
+| Trả lời đúng | 78,8% (70,6–87,1) | 91,8% (85,9–96,5) |
+| Từ chối nhầm câu có đáp án | 2,4% (0,0–5,9) | 4,7% (1,2–9,4) |
+| Từ chối đúng câu ngoài phạm vi | 80,0% (64,0–96,0) | 92,0% (80,0–100,0) |
+| Đúng câu nhiều bước | 20,0% (5,0–40,0) | 50,0% (30,0–70,0) |
 
-Model 4B trả lời hơi khác nhau giữa các lần chạy; số câu nhiều bước đúng dao động vài câu.
+Model 4B trả lời hơi khác nhau giữa các lần chạy, nên số câu đúng dao động vài câu.
 
 Câu trả lời được chấm bằng từ khóa: có đủ con số hoặc cụm từ cần có là đúng. Cách này không bắt được phần nói thừa bị sai. Cách
 xếp tài liệu vào prompt được chọn trên một nửa bộ câu hỏi này, nên số ở đây có thể hơi đẹp.

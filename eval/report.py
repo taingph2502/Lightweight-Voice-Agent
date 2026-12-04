@@ -293,7 +293,7 @@ Bộ câu hỏi về quy định lao động do AI soạn, **chưa có người 
 {ci(r["found"])}; ngưỡng điểm chặn được {ci(r["blocked"])} câu ngoài phạm vi, phần còn lại do LLM từ chối.
 
 {table(["Câu trả lời", *(MODES[m] for m in modes)], rows)}
-Model 4B trả lời hơi khác nhau giữa các lần chạy; số câu nhiều bước đúng dao động vài câu.
+Model 4B trả lời hơi khác nhau giữa các lần chạy, nên số câu đúng dao động vài câu.
 
 Câu trả lời được chấm bằng từ khóa: có đủ con số hoặc cụm từ cần có là đúng. Cách này không bắt được phần nói thừa bị sai. Cách
 xếp tài liệu vào prompt được chọn trên một nửa bộ câu hỏi này, nên số ở đây có thể hơi đẹp.

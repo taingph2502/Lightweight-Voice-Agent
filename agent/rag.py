@@ -17,8 +17,8 @@ log = logging.getLogger("lrva")
 MAX_WORDS = 200
 LEAD_MAX = 80  # từ; câu dẫn dài hơn thì chỉ lặp lại phần đầu
 VERSION = "4"  # tăng khi đổi cách cắt đoạn hoặc model, để cache cũ bị bỏ
-# Hết câu, nhưng không tách số khoản ("1.", "3a.") khỏi nội dung của nó.
-_SENTENCE = re.compile(r"(?<=[.!?])(?<!\d\.)(?<!\d[a-z]\.)\s+")
+_SENTENCE = re.compile(r"(?<=[.!?])\s+")
+_NUMBER = re.compile(r"\d{1,2}[a-z]?\. ")  # số khoản ở đầu dòng, như "1. " hay "3a. "
 # Các bậc của văn bản luật, từ lớn tới nhỏ: khoản "1.", điểm "a)" hoặc gạch đầu dòng, rồi điểm con "a1)".
 _LEVELS = tuple(map(re.compile, (r"\d{1,2}[a-z]?\. ", r"(?:[a-zđ]\)|[-*+]) ", r"[a-zđ]\d\) ")))
 _HEADING = re.compile(r"^(#{1,6})\s+(.*)$")
@@ -43,12 +43,20 @@ def _size(lines: Sequence[str]) -> int:
     return sum(len(x.split()) for x in lines)
 
 
+def _sentences(line: str) -> list[str]:
+    """Tách câu, giữ số khoản ở đầu dòng đi liền với nội dung của nó."""
+    number = m[0] if (m := _NUMBER.match(line)) else ""
+    first, *rest = _SENTENCE.split(line[len(number):])
+    return [number + first, *rest]
+
+
 def _lead(head: list[str]) -> str:
     """Câu dẫn của một danh sách, như "2. Lao động nam được nghỉ như sau:". Câu đã trọn vẹn thì không phải câu dẫn."""
     if not head or head[-1][-1] in ".;":
         return ""
-    last = _SENTENCE.split(head[0])[-1]
-    whole = next((x for x in ("\n".join(head), head[0], last) if len(x.split()) <= LEAD_MAX), None)
+    # Phần mở đầu quá dài thì lấy phần cuối của nó: điều kiện áp dụng nằm sát danh sách.
+    last = _sentences(head[-1])[-1]
+    whole = next((x for x in ("\n".join(head), head[-1], last) if len(x.split()) <= LEAD_MAX), None)
     return whole or " ".join(last.split()[:LEAD_MAX]) + " …"
 
 
@@ -68,7 +76,7 @@ def _cut(lines: list[str], room: int, levels: Sequence[re.Pattern] = _LEVELS) ->
     if _size(lines) <= room:
         return ["\n".join(lines)]
     if not levels:
-        return [y for x in _pack(lines, room, "\n") for y in _pack(_SENTENCE.split(x), room, " ")]
+        return [y for x in _pack(lines, room, "\n") for y in _pack(_sentences(x), room, " ")]
     starts = [i for i, x in enumerate(lines) if levels[0].match(x)]
     if not starts:
         return _cut(lines, room, levels[1:])
