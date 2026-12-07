@@ -87,7 +87,7 @@ async def answers(engine: Engine, mode: str, cases: list[dict], steps: list[dict
     return out
 
 
-def retrieval(engine: Engine, cases: list[dict]) -> dict:
+def retrieval(engine: Engine, cases: list[dict], steps: list[dict]) -> dict:
     ranks, blocked, ms = [], [], []
     for case in cases:
         start = time.perf_counter()
@@ -99,9 +99,11 @@ def retrieval(engine: Engine, cases: list[dict]) -> dict:
             blocked.append(not hits)
     out = {"passages": len(engine.rag.passages), "top_k": engine.cfg.rag.top_k,
            "top1": rate([r == 0 for r in ranks]), "found": rate([r < 99 for r in ranks]),
-           "blocked": rate(blocked), "p50_ms": float(np.median(ms))}
+           "blocked": rate(blocked), "p50_ms": float(np.median(ms)),
+           "steps_found": rate([any(is_source(p, c["muc"]) for _, p in engine.rag.search(c["hoi"])) for c in steps])}
     print(f"đứng đầu {out['top1']['value']:.1f}%, có trong kết quả {out['found']['value']:.1f}%, "
-          f"chặn câu ngoài phạm vi {out['blocked']['value']:.1f}%, {out['p50_ms']:.0f} ms")
+          f"chặn câu ngoài phạm vi {out['blocked']['value']:.1f}%, "
+          f"có trong kết quả của câu nhiều bước {out['steps_found']['value']:.1f}%, {out['p50_ms']:.0f} ms")
     return out
 
 
@@ -112,7 +114,7 @@ async def run(modes: list[str]) -> dict:
         raise SystemExit(engine.rag_error)
     cases, steps = questions("cau_hoi_lao_dong"), questions("cau_hoi_nhieu_buoc")
     out = {"questions": sum(bool(c["muc"]) for c in cases), "outside": sum(not c["muc"] for c in cases),
-           "steps": len(steps), "retrieval": retrieval(engine, cases), "modes": {}}
+           "steps": len(steps), "retrieval": retrieval(engine, cases, steps), "modes": {}}
     try:
         for mode in modes:
             await engine.llm.warm_up(mode)
