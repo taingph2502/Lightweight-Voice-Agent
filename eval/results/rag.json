@@ -53,9 +53,9 @@
    },
    "first_token_p50_ms": 181.5,
    "steps": {
-    "value": 16.25,
-    "low": 8.75,
-    "high": 25.0,
+    "value": 15.0,
+    "low": 7.5,
+    "high": 22.5,
     "n": 80
    },
    "model": "qwen3:1.7b"

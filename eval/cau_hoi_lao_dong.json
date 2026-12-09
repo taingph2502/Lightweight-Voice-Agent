@@ -1,5 +1,5 @@
 {
- "ghi_chu": "Do AI soạn, chưa có người duyệt. \"trich\" là chuỗi có thật trong mục được dẫn; \"dap_an\" là các nhóm từ khóa câu trả lời phải có, mỗi nhóm chỉ cần một lựa chọn. \"chinh\" dùng để chọn tham số, \"kiem_tra\" chỉ để báo cáo. Mọi điều luật có trong \"muc\" (cả hai file câu hỏi) được giữ riêng để đo, không dùng làm dữ liệu huấn luyện.",
+ "ghi_chu": "Do AI soạn, chủ dự án đã duyệt. \"trich\" là chuỗi có thật trong mục được dẫn; \"dap_an\" là các nhóm từ khóa câu trả lời phải có, mỗi nhóm chỉ cần một lựa chọn. \"chinh\" dùng để chọn tham số, \"kiem_tra\" chỉ để báo cáo. Mọi điều luật có trong \"muc\" (cả hai file câu hỏi) được giữ riêng để đo, không dùng làm dữ liệu huấn luyện.",
  "cau_hoi": [
   {"hoi": "Đi làm đủ một năm thì được mấy ngày phép?", "muc": ["bo_luat_lao_dong: Điều 113"], "trich": "12 ngày làm việc đối với", "dap_an": [["12"]], "tap": "chinh"},
   {"hoi": "Làm việc nặng nhọc độc hại thì một năm nghỉ phép mấy ngày?", "muc": ["bo_luat_lao_dong: Điều 113"], "trich": "14 ngày làm việc đối với", "dap_an": [["14"]], "tap": "kiem_tra"},
