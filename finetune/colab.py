@@ -85,7 +85,7 @@ model.print_trainable_parameters()
 trainer = Trainer(
     model=model, train_dataset=train, eval_dataset=valid, data_collator=collate,
     args=TrainingArguments(
-        output_dir=str(HOME / "chang"), num_train_epochs=2, learning_rate=2e-4, lr_scheduler_type="cosine",
+        output_dir=str(HOME / "chang"), num_train_epochs=1, learning_rate=2e-4, lr_scheduler_type="cosine",
         per_device_train_batch_size=2, per_device_eval_batch_size=2, gradient_accumulation_steps=8, warmup_steps=10,
         weight_decay=0.01, fp16=True, gradient_checkpointing=True, eval_strategy="epoch", save_strategy="epoch",
         load_best_model_at_end=True, metric_for_best_model="eval_loss", logging_steps=10, seed=3407,

@@ -33,6 +33,7 @@ TOP_K = 3
 REGIONS, SUMS = 220, 560
 MISSING_REGIONS, MISSING_SUMS = 50, 90
 TOO_CLOSE = 0.85  # câu huấn luyện giống một câu đánh giá hơn mức này thì bỏ
+REFUSALS = 0.1  # tỉ lệ mẫu từ chối; đã thử 0,26 và 0,1, từ chối nhầm không khác rõ (docs/PLAN.md)
 REPEATS = 0.87  # đoạn giống một đoạn đánh giá từ mức này là nhắc lại cùng nội dung
 SAME = 0.8  # đoạn khác giống đoạn nguồn hơn mức này có thể cũng chứa đáp án
 
@@ -196,7 +197,24 @@ def build() -> list[dict]:
     unique = {json.dumps(r["messages"], ensure_ascii=False): r for r in rows}
     rows = drop_close(list(unique.values()), embed)
     rng.shuffle(rows)
-    return rows
+    return thin_refusals(rows)
+
+
+def is_refusal(row: dict) -> bool:
+    return row["messages"][-1]["content"] == NOT_FOUND
+
+
+def thin_refusals(rows: list[dict], share: float = REFUSALS) -> list[dict]:
+    """Giữ các mẫu từ chối đầu tiên, vừa đủ `share` tổng số. `rows` phải được xáo trước."""
+    room = round(sum(not is_refusal(r) for r in rows) * share / (1 - share))
+    out = []
+    for row in rows:
+        if is_refusal(row):
+            if room <= 0:
+                continue
+            room -= 1
+        out.append(row)
+    return out
 
 
 def split(rows: list[dict], share: float = 0.05) -> tuple[list[dict], list[dict]]:
@@ -214,7 +232,7 @@ def main() -> None:
         (OUT / f"{name}.jsonl").write_text(
             "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in part), encoding="utf-8", newline="\n")
         print(name, len(part), dict(Counter(r["loai"] for r in part)))
-    refusals = sum(r["messages"][-1]["content"] == NOT_FOUND for r in rows)
+    refusals = sum(map(is_refusal, rows))
     print(f"tổng {len(rows)}, mẫu từ chối {refusals / len(rows):.0%}")
 
 
