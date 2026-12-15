@@ -50,14 +50,15 @@ VietNote có thể đã được huấn luyện trên ViMedCSS, nên số ở t�
 
 ## Đã thử và bỏ
 
-- **Ghép hai model nhận dạng:** không có lợi rõ. Trên 100 câu thử, WER bản ghép bằng đúng bản chỉ dùng VietNote, và khoảng tin cậy của mức chênh chứa 0 ([số liệu](spike/results/asr2.txt)).
-- **`qwen3:4b`:** lộ phần suy nghĩ bằng tiếng Anh dù đã tắt ([ví dụ](spike/results/llm4.txt)).
+- **Ghép hai model nhận dạng:** không có lợi rõ. Trên 100 câu thử, WER bản ghép bằng đúng bản chỉ dùng VietNote, và khoảng tin cậy của mức chênh chứa 0.
+- **`qwen3:4b`:** lộ phần suy nghĩ bằng tiếng Anh dù đã tắt.
 - **Tự nén int8 per-tensor:** model bỏ dở câu giữa chừng. Nén per-channel thì ổn.
 - **Agent tự gọi công cụ tra cứu và máy tính (model 4B):** đúng 11/20 câu nhiều bước, không khá hơn khi không có công cụ (10–13/20 qua ba lần chạy). Mỗi lần gọi công cụ thêm khoảng 2 giây, và câu đơn giản lại hay bị sai. Lỗi nằm ở chỗ hiểu quy định, không phải ở phép tính.
 - **Tự viết lại câu hỏi và tra lại khi không tìm thấy (model 4B):** không cứu được câu nào trong 85 câu có đáp án của bộ câu hỏi lúc đó, còn câu ngoài phạm vi có lúc phải chờ tới 15 giây.
 - **Smart Turn v3 để đoán người dùng đã nói xong:** với tiếng Việt, model chấm "đã xong" cho 70–75% chỗ nghỉ giữa câu và chỉ 13 trên 20 câu hỏi đã trọn vẹn. Cùng thời gian chờ, nó cắt ngang gần như bằng VAD. Thay bằng cách soạn trước câu trả lời.
 - **Hotword lấy từ tài liệu:** 100 cụm từ hay gặp trong tên điều luật không làm giảm lỗi nghe trên 260 câu hỏi do TTS đọc. Lỗi còn lại chủ yếu là mất số và nhầm từ thông thường, không phải thuật ngữ.
 - **BM25 trộn với embedding, và reranker:** BM25 không giúp ổn định. Reranker tốt nhất thêm khoảng 1,4 giây mỗi câu trên CPU, trong khi đổi embedding từ e5-small sang bge-m3 cho mức cải thiện tương đương mà chỉ mất khoảng 20 ms.
+- **Fine-tune bản 1,7B:** câu nhiều bước đúng 15% lên 34%, nhưng từ chối nhầm câu có đáp án tăng từ 2% lên 18%. Giữ model gốc ([chi tiết](docs/THU_NGHIEM.md)).
 - **Đo thời gian chờ bằng chính VAD:** ra số đẹp nhưng sai, vì VAD tự báo điểm hết câu. Báo cáo dùng năng lượng âm thanh làm mốc độc lập.
 
 ## Giới hạn
@@ -80,6 +81,7 @@ Cần `uv`, Docker Desktop và Ollama.
 uv sync
 uv run python scripts/download_models.py vad vietnote-int8 bge-m3
 ollama pull qwen3:1.7b
+ollama pull hf.co/unsloth/Qwen3.5-4B-GGUF:Q4_K_M   # chỉ cần cho chế độ "Kỹ hơn"
 ```
 
 ## Chạy
@@ -176,6 +178,5 @@ uv run python -m eval.report
 
 ## Tài liệu khác
 
-- [docs/PLAN.md](docs/PLAN.md): kế hoạch và các quyết định ban đầu.
+- [docs/THU_NGHIEM.md](docs/THU_NGHIEM.md): các thử nghiệm, quyết định và dữ liệu fine-tune.
 - [LICENSES.md](LICENSES.md): giấy phép của model, dữ liệu và phần mềm.
-- `spike/`: bản thử trước khi viết chính thức.

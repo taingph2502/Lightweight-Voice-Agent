@@ -41,7 +41,6 @@ markers = ["integration: cần model đã tải, Ollama và container TTS đang 
 
 [tool.ruff]
 line-length = 120
-extend-exclude = ["spike"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "ASYNC"]
