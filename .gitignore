@@ -11,6 +11,3 @@ __pycache__/
 *.wav
 *.onnx
 .env
-# Bản thử: chỉ giữ script và kết quả .txt
-/spike/results/*
-!/spike/results/*.txt

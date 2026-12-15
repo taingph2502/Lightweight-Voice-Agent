@@ -35,8 +35,6 @@ Based on VietNote ASR (https://github.com/kaisye/vietnote-asr)
 | [FLEURS](https://huggingface.co/datasets/google/fleurs), tiếng Việt | CC BY 4.0 |
 | [DEMAND](https://zenodo.org/records/1227121) | CC BY 4.0 |
 
-`spike/results/*.txt` có trích vài câu văn bản của ViMedCSS.
-
 ## Phần mềm chính
 
 | Phần mềm | Giấy phép |

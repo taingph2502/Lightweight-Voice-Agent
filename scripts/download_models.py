@@ -1,9 +1,7 @@
 """Tải các model đã ghim revision và kiểm SHA-256.
 
-    uv run python scripts/download_models.py                    # tất cả
-    uv run python scripts/download_models.py vad vietnote-int8  # chỉ phần cần để chạy trợ lý
-
-File có sẵn trong spike/models và khớp SHA-256 thì dùng lại, không tải nữa.
+    uv run python scripts/download_models.py                           # tất cả, gồm cả model chỉ dùng để đo
+    uv run python scripts/download_models.py vad vietnote-int8 bge-m3  # chỉ phần cần để chạy trợ lý
 """
 
 import argparse
@@ -17,7 +15,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MODELS = ROOT / "models"
-SPIKE = ROOT / "spike" / "models"
 
 VIETNOTE = "Kaisye/VietNote-Zipformer-78M-Streaming/resolve/250d1d7194f0f19daf9897ee9229a6f0d83f4bad/offline"
 ZIPFORMER = ("csukuangfj2/sherpa-onnx-zipformer-vi-30M-int8-2026-02-09"
@@ -73,28 +70,20 @@ def sha256(path: Path) -> str:
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
-def fetch(dest: Path, source: str, digest: str, reusable: dict[str, Path]) -> str:
+def fetch(dest: Path, source: str, digest: str) -> str:
     if dest.exists() and sha256(dest) == digest:
         return "đã có"
     dest.parent.mkdir(parents=True, exist_ok=True)
     part = dest.with_name(dest.name + ".part")
     part.unlink(missing_ok=True)
-    if local := reusable.get(digest):
-        try:
-            os.link(local, part)
-        except OSError:
-            shutil.copyfile(local, part)
-        note = "dùng lại từ spike"
-    else:
-        url = source if source.startswith("https://") else f"https://huggingface.co/{source}"
-        with urllib.request.urlopen(url, timeout=60) as r, part.open("wb") as f:
-            shutil.copyfileobj(r, f, 1 << 20)
-        if (got := sha256(part)) != digest:
-            part.unlink()
-            raise RuntimeError(f"SHA-256 không khớp: {url}\n  cần {digest}\n  nhận {got}")
-        note = "đã tải"
+    url = source if source.startswith("https://") else f"https://huggingface.co/{source}"
+    with urllib.request.urlopen(url, timeout=60) as r, part.open("wb") as f:
+        shutil.copyfileobj(r, f, 1 << 20)
+    if (got := sha256(part)) != digest:
+        part.unlink()
+        raise RuntimeError(f"SHA-256 không khớp: {url}\n  cần {digest}\n  nhận {got}")
     os.replace(part, dest)
-    return note
+    return "đã tải"
 
 
 def main() -> int:
@@ -105,10 +94,9 @@ def main() -> int:
     if unknown := set(names) - set(GROUPS):
         parser.error(f"không có nhóm: {', '.join(sorted(unknown))}")
 
-    reusable = {sha256(p): p for p in SPIKE.rglob("*") if p.is_file()} if SPIKE.exists() else {}
     failed = 0
     with ThreadPoolExecutor(4) as pool:
-        futures = [(rel, pool.submit(fetch, MODELS / rel, source, digest, reusable))
+        futures = [(rel, pool.submit(fetch, MODELS / rel, source, digest))
                    for name in names for rel, source, digest in GROUPS[name]]
         for rel, future in futures:
             try:
