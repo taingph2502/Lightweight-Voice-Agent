@@ -179,4 +179,5 @@ uv run python -m eval.report
 ## Tài liệu khác
 
 - [docs/THU_NGHIEM.md](docs/THU_NGHIEM.md): các thử nghiệm, quyết định và dữ liệu fine-tune.
-- [LICENSES.md](LICENSES.md): giấy phép của model, dữ liệu và phần mềm.
+- [LICENSE](LICENSE): mã nguồn theo giấy phép MIT.
+- [LICENSES.md](LICENSES.md): giấy phép của model, dữ liệu và phần mềm. Model nhận dạng giọng nói chỉ cho dùng phi thương mại.

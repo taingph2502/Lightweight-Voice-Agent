@@ -3,6 +3,7 @@ name = "low-resource-voice-agent"
 version = "0.1.0"
 description = "Trợ lý giọng nói tiếng Việt chạy cục bộ trên laptop 4 GB VRAM"
 readme = "README.md"
+license = "MIT"
 requires-python = "==3.12.*"
 dependencies = [
     "fastapi>=0.115",

@@ -1,8 +1,8 @@
 # Giấy phép và ghi nguồn
 
-Dự án này phi thương mại. Kho mã không chứa model, dataset hay bản model đã nén; các script tải chúng từ nguồn gốc.
+Kho mã không chứa model, dataset hay bản model đã nén; các script tải chúng từ nguồn gốc.
 
-**Mã nguồn của dự án:** chưa chọn giấy phép. Khi chưa có giấy phép, mặc định là giữ mọi quyền.
+**Mã nguồn của dự án:** [MIT](LICENSE). Giấy phép này không áp dụng cho model và dữ liệu bên dưới; vài thứ trong đó, gồm cả model nhận dạng giọng nói, chỉ cho dùng phi thương mại.
 
 ## Model
 
