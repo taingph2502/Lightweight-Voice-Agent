@@ -100,7 +100,7 @@ Câu hỏi gửi theo thời gian thực qua WebSocket thật, tới máy chủ 
 
 ![Độ trễ theo khâu](latency.png)
 
-| Khâu, p50 / p95 (ms) | Nhanh | Kỹ hơn |
+| Khâu, p50 / p95 (ms) | Nhanh | Chậm |
 | --- | ---: | ---: |
 | Chờ hết câu, gửi nhận | 490 / 522 | 490 / 514 |
 | Nghe (ASR) | 64 / 73 | 62 / 73 |
@@ -124,7 +124,7 @@ Bộ câu hỏi về quy định lao động do AI soạn, chủ dự án đã d
 **Tìm tài liệu**, 1046 đoạn, lấy 3 đoạn, chạy CPU: đúng điều luật đứng đầu 77,1% (70,6–82,9); đúng điều luật có trong kết quả
 92,9% (88,8–96,5), riêng câu nhiều bước 93,8% (87,5–98,8); ngưỡng điểm chặn được 44,0% (32,0–58,0) câu ngoài phạm vi, phần còn lại do LLM từ chối.
 
-| Câu trả lời | Nhanh | Kỹ hơn |
+| Câu trả lời | Nhanh | Chậm |
 | --- | ---: | ---: |
 | Trả lời đúng | 80,6% (74,7–86,5) | 92,4% (88,2–95,9) |
 | Từ chối nhầm câu có đáp án | 1,8% (0,0–4,1) | 2,4% (0,6–4,7) |

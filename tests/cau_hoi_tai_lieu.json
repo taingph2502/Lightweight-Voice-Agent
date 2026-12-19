@@ -1,5 +1,5 @@
 {
-  "ghi_chu": "Tài liệu trong tai_lieu/ và các câu hỏi này do AI soạn để kiểm tra chức năng, không phải dữ liệu thật và không dùng làm chỉ số chất lượng.",
+  "ghi_chu": "Tài liệu trong tests/tai_lieu_mau/ và các câu hỏi này do AI soạn để kiểm tra chức năng, không phải dữ liệu thật và không dùng làm chỉ số chất lượng.",
   "cau_hoi": [
     {"hoi": "Máy in ở tầng hai bảo hành đến khi nào?", "file": "van_phong/may_in.md"},
     {"hoi": "Máy in hỏng thì gọi ai?", "file": "van_phong/may_in.md"},

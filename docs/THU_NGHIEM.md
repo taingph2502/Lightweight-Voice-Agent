@@ -1,6 +1,6 @@
 # Thử nghiệm và quyết định
 
-Những gì đã thử để trợ lý trả lời tốt hơn, kèm số đo và lý do giữ hay bỏ. Số liệu chính thức nằm trong [báo cáo đo kiểm](../eval/results/BAO_CAO.md); danh sách rút gọn những thứ đã bỏ nằm trong [README](../README.md#đã-thử-và-bỏ).
+Những gì đã thử để trợ lý trả lời tốt hơn, kèm số đo và lý do giữ hay bỏ. Số liệu chính thức nằm trong [báo cáo đo kiểm](../eval/results/BAO_CAO.md).
 
 ## Đã giữ
 

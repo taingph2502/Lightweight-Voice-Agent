@@ -27,7 +27,7 @@ SETS = {"short": "Câu ngắn (tối đa 5 giây)", "vimedcss": "ViMedCSS", "fle
 STAGES = {"wait": "Chờ hết câu, gửi nhận", "asr": "Nghe (ASR)", "rag": "Tìm tài liệu", "llm_token": "LLM: chữ đầu",
           "llm_sentence": "LLM: đủ câu đầu", "tts": "Đọc (TTS)"}
 TARGET_CUT = 5  # % câu ngắn được phép bị cắt ngang
-MODES = {"fast": "Nhanh", "quality": "Kỹ hơn"}
+MODES = {"fast": "Nhanh", "quality": "Chậm"}
 
 
 def num(x: float, digits: int = 1) -> str:
