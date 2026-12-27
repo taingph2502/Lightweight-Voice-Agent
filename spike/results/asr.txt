@@ -1,0 +1,66 @@
+100 cau, 11.2 phut
+A int8  test WER  20.8 term   8.0% (n=50) load 1.3s RTF 0.021 p50 134ms p95 229ms
+A int8  hard WER  27.8 term  12.0% (n=50) 
+B int8  test WER  14.1 term  58.0% (n=50) load 1.7s RTF 0.024 p50 147ms p95 268ms
+B int8  hard WER  24.6 term  18.0% (n=50) 
+B fp32  test WER  13.7 term  56.0% (n=50) load 1.6s RTF 0.029 p50 182ms p95 319ms
+B fp32  hard WER  22.4 term  22.0% (n=50) 
+A fp32  test WER  21.4 term  10.0% (n=50) load 0.9s RTF 0.021 p50 134ms p95 227ms
+A fp32  hard WER  25.5 term  10.0% (n=50) 
+A+B     test WER  15.3 term  58.0% (n=50) 
+A+B     hard WER  26.2 term  20.0% (n=50) 
+oracle A/B chon cau tot hon: WER 17.4
+WER A int8 - B int8: CI95 2.3..7.2
+WER A+B - B int8: CI95 -0.9..3.4
+WER B int8 - B fp32: CI95 -0.1..3.2
+REF với người tiểu đường hoặc kháng inulin sự tăng đường huyết đột ngột này có thể gây ra rối loạn chuyển hóa làm huyết áp dao động thất thường dẫn đến đột quỵ | inulin
+A int8  với người tiểu đường hoặc kháng insulin sự tăng đường huyết đột ngột này có thể gây ra rối loạn chuyển hóa làm huyết áp dao động thất thường dẫn đến đột quỵ
+B int8  với người tiểu đường hoặc kháng inulin sự tăng đường huyết đột ngột này có thể gây ra rối loạn chuyển hóa làm huyết áp dao động thất thường dẫn đến đột quỵ
+A+B     với người tiểu đường hoặc kháng inulin sự tăng đường huyết đột ngột này có thể gây ra rối loạn chuyển hóa làm huyết áp dao động thất thường dẫn đến đột quỵ
+REF vì vậy chỉ có phương pháp xác định virus trực tiếp từ bệnh phẩm là có giá trị nhất đối với bệnh nhân | virus
+A int8  vì vậy chỉ có phương pháp xác định virus trực tiếp từ bệnh phẩm là có giá trị nhất
+B int8  vì vậy chỉ có phương pháp xác định virus trực tiếp từ bệnh phẩm là có giá trị nhất
+A+B     vì vậy chỉ có phương pháp xác định virus trực tiếp từ bệnh phẩm là có giá trị nhất
+REF ba tác dụng ức chế dẫn truyền glycosid cường tim có tác dụng kéo dài thời gian trơ của hệ thống dẫn truyền và ức chế sự dẫn truyền nhĩ thất | glycosid
+A int8  ba tác dụng ức chế dẫn truyền glyco giết cường tin có tác dụng kéo dài thời gian trơ của hệ thống dẫn truyền và ức chế sự dẫn truyền
+B int8  ba tác dụng ức chế dẫn truyền glycosid cường tim có tác dụng kéo dài thời gian chơi của hệ thống dẫn truyền và ức chế sự dẫn truyền nhĩ
+A+B     ba tác dụng ức chế dẫn truyền glycosid cường tin có tác dụng kéo dài thời gian trơ của hệ thống dẫn truyền và ức chế sự dẫn truyền
+REF suy giảm miễn dịch có thể ảnh hưởng đến chức năng của tế bào lympho b và t làm tăng nguy cơ và tần suất mắc các bệnh nhiễm trùng sinh mủ như nhiễm trùng tai viêm phổi nhiễm trùng da nhiễm herpes | lympho
+A int8  suy giảm miễn dịch có thể ảnh hưởng đến chức năng của tế bào lympho b và t làm tăng nguy cơ và tần suất mắc các bệnh nhiễm trùng sinh mũ như nhiễm trùng tai viêm phổi nhiễm trùng da nhiễm her bét
+B int8  suy giảm miễn dịch có thể ảnh hưởng đến chức năng của tế bào lympho b và t làm tăng nguy cơ và tần suất mắc các bệnh nhiễm trùng sinh mủ như nhiễm trùng tai viêm phổi nhiễm trùng da nhiễm herpes
+A+B     suy giảm miễn dịch có thể ảnh hưởng đến chức năng của tế bào lympho b và t làm tăng nguy cơ và tần suất mắc các bệnh nhiễm trùng sinh mũ như nhiễm trùng tai viêm phổi nhiễm trùng da nhiễm herpes
+REF lúc đó không có đủ glutathione để gắn kết chính vì thế lúc này nabqi nó sẽ tích tụ lại và tổn thương cho gan | glutathion
+A int8  khả năng của cơ thể chúng ta không có đủ để gắn kết chính vì thế lúc này n abq nó sẽ túc tụ lại
+B int8  nó không có đủ glutathion để gắn kết chính vì thế lúc này nabq nó sẽ tích tụ lại vào
+A+B     khả năng của cơ thể chúng ta không có đủ glutathion để gắn kết chính vì thế lúc này nabq nó sẽ túc tụ lại
+REF và đây là chương trình đặc biệt nói về là coronavirus và hôm nay chúng tôi có bác sĩ phan gia quang cùng với lại bác sĩ là khách của bác sĩ phan gia quang | coronavirus
+A int8  và đây là chương trình đặc biệt nói về là chronavis và hôm nay chúng tôi có bác sĩ phan gia quang cùng với lại bác sĩ là khách của bác sĩ phan
+B int8  và đây là chương trình đặc biệt nói về là coronavirus và hôm nay chúng tôi có bác sĩ phan cho quang cùng với lại bác sĩ là khách của bác sĩ phan nhật
+A+B     và đây là chương trình đặc biệt nói về là coronavirus và hôm nay chúng tôi có bác sĩ phan gia quang cùng với lại bác sĩ là khách của bác sĩ phan
+REF việc chăm sóc bệnh nhân gồm một chế độ ăn uống lành mạnh và có nhiều rau xanh và trái cây cần cung cấp đủ calo trong mỗi bữa ăn khi gặp stress có thể làm tăng nồng độ bilirubin trong máu và gây nên vàng da | bilirubin
+A int8  gì việc chăm sóc bệnh nhân gồm một chế độ ăn uống lành mạnh và có nhiều rau xanh và trái cây cần cung cấp đủ calo cho mỗi bữa ăn khi gặp stress có thể làm tăng nồng độ billy robin trong máu và gây
+B int8  việc chăm sóc bệnh nhân gồm một chế độ ăn uống lành mạnh và có nhiều rau xanh và trái cây cần cung cấp đủ calo cho mỗi bữa ăn khi gặp stress có thể làm tăng nồng độish robin máu và gây
+A+B     gì việc chăm sóc bệnh nhân gồm một chế độ ăn uống lành mạnh và có nhiều rau xanh và trái cây cần cung cấp đủ calo cho mỗi bữa ăn khi gặp stress có thể làm tăng nồng độish robin trong máu và gây
+REF và ví dụ ở đây thì có cái cái test gắng sức tim phổi | test
+A int8  và ví dụ ở đây thì có cái tác xúc tim phổi
+B int8  và ví dụ ở đây thì có cái cái test xuất viêm phổi
+A+B     và ví dụ ở đây thì có cái test xuất viêm phổi
+REF điều này giúp các bạn lý giải được tại sao hai bệnh nhân cùng bị ung thư vú như nhau cùng giai đoạn bệnh như nhau nhưng có người thì dùng herceptin có người thì không | Herceptin
+A int8  điều này giúp các bạn lý giải được tại sao hai bệnh nhân cùng bị ung thư vú như nhau cùng giai đoạn bệnh như nhau nhưng có người thì dùng hertin có người
+B int8  điều này giúp các bạn lý giải được tại sao hai bệnh nhân cùng bị ung thư vú như nhau cùng giai đoạn bệnh như nhau nhưng có người thì dùng herceptin có người
+A+B     điều này giúp các bạn lý giải được tại sao hai bệnh nhân cùng bị ung thư vú như nhau cùng giai đoạn bệnh như nhau nhưng có người thì dùng herceptin có người
+REF à mình thấy ở đây và bên cái người dùng vitamine từ cam chanh trái cây ở đây thì yến tăng cường yến sẽ cho vào thêm một cái lượng cam cam chanh vào đây nữa chanh nữa | vitamine
+A int8  mình thấy ở đây và bên cái người dùng vitamin từ cam chanh trái cây ở đây để yến tăng cường yến sẽ cho vào thêm một cái lượng cam chanh vào đây nữa
+B int8  mình thấy ở đây và bên cái người dùng vitamin từ cam chanh trái cây ở đây để yến tăng cường yến sẽ choi vào thêm một cái lượng cam canh cam chanh vào ri nữa
+A+B     mình thấy ở đây và bên cái người dùng vitamin từ cam chanh trái cây ở đây để yến tăng cường yến sẽ cho vào thêm một cái lượng cam chanh vào đây nữa
+REF và test trượt thì sẽ là dương | test
+A int8  tét trượt
+B int8  trượt thì
+A+B     tét trượt
+REF bệnh cường giáp là một rối loạn nội tiết xảy ra khi tuyến giáp sản xuất quá mức hormone thyroxine và triiodothyronine | hormone; thyroxine; triiodothyronine
+A int8  bệnh cường giáp là một rối loạn nội tiết xảy ra khi tuyến giáp sản xuất quá mức hormone
+B int8  bệnh cường giáp là một rối loạn nội tiết xảy ra khi tuyến giáp sản xuất quá mức hormone tyrosine và troton
+A+B     bệnh cường giáp là một rối loạn nội tiết xảy ra khi tuyến giáp sản xuất quá mức hormone tyrosine và troton
+real	1m13.132s
+user	0m0.015s
+sys	0m0.000s

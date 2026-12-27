@@ -1,0 +1,34 @@
+   98ms dau |    99ms tong | 1.0s am thanh | Dạ, tôi nghe đây.
+  227ms dau |   231ms tong | 3.8s am thanh | Máy in tầng hai bảo hành đến ngày 15/3/2027.
+  200ms dau |   203ms tong | 3.0s am thanh | Khi hỏng, bạn gọi anh Minh, số nội bộ 204 nhé.
+  221ms dau |   225ms tong | 4.0s am thanh | Bạn xem log bằng lệnh docker compose logs.
+  232ms dau |   235ms tong | 3.3s am thanh | Tổng cộng là 1.250.000 đồng, giảm 15%.
+  224ms dau |   228ms tong | 3.4s am thanh | Nhiệt độ ngoài trời đang là 32 độ C, độ ẩm 80%.
+  233ms dau |   236ms tong | 3.6s am thanh | Git là công cụ quản lý phiên bản, còn GitHub là nơi lưu trữ mã nguồn trên mạng.
+  163ms dau |   165ms tong | 2.1s am thanh | Tôi không tìm thấy thông tin này trong tài liệu.
+TTS: am dau p50 223ms max 233ms, RTF 0.067
+Noi : Máy in ở tầng hai bảo hành đến khi nào?
+Nghe: máy in ở tầng hai bảo hành đến khi nào
+Dap : Máy in tầng hai bảo hành đến 24 tháng.
+  ASR 78 + LLM 136 + TTS 156 = 371ms
+Noi : Máy in hỏng thì gọi ai?
+Nghe: máy in hỏng thì gọi ai
+Dap : Khi máy in hỏng, gọi anh Minh số nội bộ 204.
+  ASR 61 + LLM 217 + TTS 191 = 470ms
+Noi : Mật khẩu wifi khách lấy ở đâu?
+Nghe: mật khẩu ngoài phi khách lấy ở đâu
+Dap : Mật khẩu ngoài phi khách lấy tại lễ tân để đổi.
+  ASR 55 + LLM 133 + TTS 157 = 345ms
+Noi : Làm sao xem log của dịch vụ docker?
+Nghe: làm sao xem lorg của dịch vụ dgl
+Dap : Bạn có thể xem log của dịch vụ bằng lệnh `docker compose logs -f` trong terminal.
+  ASR 93 + LLM 206 + TTS 342 = 641ms
+Noi : Muốn đổi cổng của server thì sửa file nào?
+Nghe: muốn nổi cổng của server fine out
+Dap : Bạn cần đổi cổng trong file .
+  ASR 66 + LLM 84 + TTS 109 = 258ms
+Noi : Máy chiếu phòng họp bảo hành bao lâu?
+Nghe: máy chiếu phòng họp bảo hành bao lâu
+Dap : Tôi không tìm thấy thông tin về bảo hành máy chiếu phòng họp trong tài liệu.
+  ASR 64 + LLM 180 + TTS 188 = 432ms
+CA CHUOI (chua gom cho im lang VAD): p50 401ms, max 641ms

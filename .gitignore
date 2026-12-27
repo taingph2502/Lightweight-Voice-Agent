@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+/models/
+/data/
+/logs/
+/out/
+*.wav
+*.onnx
+.env
+# Bản thử: chỉ giữ script và kết quả .txt
+/spike/results/*
+!/spike/results/*.txt

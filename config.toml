@@ -1,0 +1,36 @@
+# Đường dẫn tính từ thư mục gốc dự án. Biến môi trường OLLAMA_URL, TTS_HOST, TTS_PORT ghi đè giá trị ở đây.
+
+[server]
+# Tên máy được phép mở WebSocket từ trình duyệt. Thêm tên máy Tailscale khi dùng điện thoại.
+allowed_hosts = ["localhost", "127.0.0.1"]
+timing_log = "logs/timing.jsonl"
+history_turns = 6
+
+[vad]
+model = "models/silero_vad.onnx"
+threshold = 0.5
+min_silence = 0.6   # giây; tạm, sẽ chọn lại từ phép đo ở chặng 4
+min_speech = 0.25
+max_speech = 20.0
+pre_roll = 0.3
+
+[asr]
+model_dir = "models/vietnote/int8"
+num_threads = 4
+
+[llm]
+url = "http://127.0.0.1:11434"
+num_ctx = 4096
+num_predict = 200
+temperature = 0.0
+keep_alive = "30m"
+default_mode = "fast"
+
+[llm.modes]
+fast = "qwen3:1.7b"
+quality = "hf.co/unsloth/Qwen3.5-4B-GGUF:Q4_K_M"
+
+[tts]
+host = "127.0.0.1"
+port = 10300
+voice = ""          # rỗng = giọng đầu tiên trong TTS_VOICE của container

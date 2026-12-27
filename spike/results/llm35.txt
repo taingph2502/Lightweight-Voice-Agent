@@ -1,0 +1,16 @@
+## hf.co/unsloth/Qwen3.5-4B-GGUF:Q4_K_M tong 3.60 GiB, tren GPU 1.80 GiB
+- [RAG] Máy in ở tầng hai bảo hành đến khi nào? (1.7s)
+    Máy in tầng hai được bảo hành 24 tháng kể từ ngày mua là 15/3/2025.
+- [RAG] Làm sao xem log của dịch vụ? (1.2s)
+    Bạn hãy mở terminal và gõ lệnh `docker compose logs -f` để xem log.
+- [RAG] Nhân viên đăng nhập mạng nào? (1.1s)
+    Nhân viên dùng mạng Office và đăng nhập bằng tài khoản công ty. Bạn cần hỏi lễ tân để biết mật khẩu mạng khách Guest-5G.
+- [RAG] Số điện thoại của giám đốc là gì? (1.2s)
+    Tôi không tìm thấy trong tài liệu số điện thoại của giám đốc. Tài liệu chỉ cung cấp số nội bộ 204 liên hệ với anh Minh khi máy in hỏng.
+- [chung] Vì sao trời có màu xanh? (2.1s)
+    Trời có màu xanh là do ánh sáng mặt trời bị phân tán bởi các phân tử khí trong khí quyển, với màu xanh bị tán xạ nhiều nhất. Hiện tượng này còn được gọi là tán xạ Rayleigh và khiến chúng ta nhìn thấy bầu trời sáng vào ban ngày.
+- [chung] Gợi ý cho tôi một món ăn tối đơn giản. (1.5s)
+    Bạn hãy thử nấu một bát phở bò hoặc mì tôm gia vị đậm đà để ăn nhanh và ngon miệng. Món này vừa đơn giản lại rất dễ chuẩn bị cho bữa tối.
+- [chung] Hôm nay tôi hơi mệt, nên làm gì? (1.3s)
+    Bạn hãy nghỉ ngơi một chút và uống một tách trà nóng để thư giãn. Nếu còn sức, bạn có thể đọc sách hoặc xem phim nhẹ nhàng.
+## hf.co/unsloth/Qwen3.5-4B-GGUF:Q4_K_M: chu dau p50 0.40s | cau dau p50 1.32s max 2.08s | 19 tok/s

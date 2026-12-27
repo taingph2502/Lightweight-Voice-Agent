@@ -1,0 +1,29 @@
+A int8   test WER 20.8 term 9% (n=54) | hard WER 27.8 term 16% (n=57) | all WER 24.2 term 13% (n=111)
+B int8   test WER 14.1 term 67% (n=54) | hard WER 24.6 term 25% (n=57) | all WER 19.3 term 45% (n=111)
+B fp32   test WER 13.7 term 65% (n=54) | hard WER 22.4 term 28% (n=57) | all WER 18.0 term 46% (n=111)
+A fp32   test WER 21.4 term 11% (n=54) | hard WER 25.5 term 12% (n=57) | all WER 23.4 term 12% (n=111)
+A+B      test WER 15.3 term 67% (n=54) | hard WER 26.2 term 26% (n=57) | all WER 20.7 term 46% (n=111)
+A pad    test WER 19.5 term 13% (n=54) | hard WER 26.2 term 16% (n=57) | all WER 22.8 term 14% (n=111)
+B pad    test WER 14.2 term 65% (n=54) | hard WER 24.2 term 25% (n=57) | all WER 19.1 term 44% (n=111)
+A+B pad  test WER 13.9 term 67% (n=54) | hard WER 24.5 term 26% (n=57) | all WER 19.1 term 46% (n=111)
+A pad - B pad WER +1.1..+5.9 | term -40..-20
+A+B pad - B pad WER -2.3..+1.9 | term +0..+5
+B pad - B int8 WER -0.8..+0.4 | term -4..+2
+B int8 - B fp32 WER -0.1..+3.2 | term -6..+4
+oracle WER 16.9
+
+REF Vì vậy, chỉ có phương pháp xác định virus trực tiếp từ bệnh phẩm là có giá trị nhất đối với bệnh nhân. 
+B   vì vậy chỉ có phương pháp xác định virus trực tiếp từ bệnh phẩm là có giá trị nhất 
+B+  vì vậy chỉ có phương pháp xác định virus trực tiếp từ bệnh phẩm là có giá trị nhất
+
+REF Suy giảm miễn dịch có thể ảnh hưởng đến chức năng của tế bào lympho B và T, làm tăng nguy cơ và tần suất mắc các bệnh nhiễm trùng sinh mủ như nhiễm trùng tai, viêm phổi, nhiễm trùng da, nhiễm herpes. 
+B   suy giảm miễn dịch có thể ảnh hưởng đến chức năng của tế bào lympho b và t làm tăng nguy cơ và tần suất mắc các bệnh nhiễm trùng sinh mủ như nhiễm trùng tai viêm phổi nhiễm trùng da nhiễm herpes 
+B+  suy giảm miễn dịch có thể ảnh hưởng đến chức năng của tế bào lympho b và t làm tăng nguy cơ và tần suất mắc các bệnh nhiễm trùng sinh mũ như nhiễm trùng tai viêm phổi nhiễm trùng da nhiễm herpes
+
+REF Việc chăm sóc bệnh nhân gồm một chế độ ăn uống lành mạnh và có nhiều rau xanh và trái cây, cần cung cấp đủ calo trong mỗi bữa ăn. Khi gặp stress có thể làm tăng nồng độ bilirubin trong máu và gây nên vàng da. 
+B   việc chăm sóc bệnh nhân gồm một chế độ ăn uống lành mạnh và có nhiều rau xanh và trái cây cần cung cấp đủ calo cho mỗi bữa ăn khi gặp stress có thể làm tăng nồng độish robin máu và gây 
+B+  việc chăm sóc bệnh nhân gồm một chế độ ăn uống lành mạnh và có nhiều rau xanh và trái cây cần cung cấp đủ calo cho mỗi bữa ăn khi gặp stress có thể làm tăng nồng độ bili robin máu và gây tổn thương
+
+REF Điều này giúp các bạn lý giải được tại sao hai bệnh nhân cùng bị ung thư vú như nhau, cùng giai đoạn bệnh như nhau nhưng có người thì dùng Herceptin, có người thì không. 
+B   điều này giúp các bạn lý giải được tại sao hai bệnh nhân cùng bị ung thư vú như nhau cùng giai đoạn bệnh như nhau nhưng có người thì dùng herceptin có người 
+B+  điều này giúp các bạn lý giải được tại sao hai bệnh nhân cùng bị ung thư vú như nhau cùng giai đoạn bệnh như nhau nhưng có người thì dùng herceptin có người
