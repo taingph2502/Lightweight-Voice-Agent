@@ -1,0 +1,5 @@
+# docker compose -f compose.yaml -f compose.dev.yaml up -d tts
+services:
+  tts:
+    ports:
+      - "127.0.0.1:10300:10300"

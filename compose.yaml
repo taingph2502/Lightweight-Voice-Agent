@@ -1,20 +1,45 @@
-# Hiện chỉ có dịch vụ giọng đọc. Agent chạy trực tiếp bằng uv; bản đóng gói đủ nằm ở chặng 5.
+# Bản dùng hằng ngày: docker compose up -d --build
+# Khi phát triển, thêm compose.dev.yaml để mở cổng giọng đọc cho agent chạy bằng uv.
 name: lrva
 
 services:
+  agent:
+    build: .
+    ports:
+      - "127.0.0.1:${AGENT_PORT:-8000}:8000"
+    environment:
+      OLLAMA_URL: http://host.docker.internal:11434
+      TTS_HOST: tts
+      # Tên máy Tailscale khi dùng điện thoại, đặt trong file .env
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./models:/app/models:ro
+      - ./tai_lieu:/app/tai_lieu:ro
+      - ./config.toml:/app/config.toml:ro
+      - agent-cache:/app/data/rag_cache
+      - agent-logs:/app/logs
+    depends_on:
+      - tts
+    restart: unless-stopped
+
   tts:
     image: ghcr.io/luuquangvu/wyoming-vietnamese@sha256:df72beb10d3346aca98162f1cb8566c64ccd9c82c3d3e00c31fc67993d5c57f8
     environment:
       STT_ENGINE: zipformer
       TTS_ENGINE: nghitts
       TTS_VOICE: "ngoc-huyen-moi, thanh-phuong-viettel"
-    ports:
-      - "127.0.0.1:10300:10300"
+      # Không lưu lại những câu đã đọc; nhờ vậy số đo độ trễ cũng không bị cache làm đẹp.
+      TTS_CACHE_ENABLED: "false"
     volumes:
       - tts-models:/app/models
       - tts-cache:/app/.cache
+    restart: unless-stopped
 
 volumes:
+  agent-cache:
+  agent-logs:
   tts-models:
     name: lrva-spike-models
   tts-cache:

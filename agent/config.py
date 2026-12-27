@@ -71,7 +71,8 @@ class Config:
 def load_config(path: Path = ROOT / "config.toml") -> Config:
     raw = tomllib.loads(path.read_text(encoding="utf-8"))
     server, vad, asr, llm, rag, tts = (raw[k] for k in ("server", "vad", "asr", "llm", "rag", "tts"))
-    server["allowed_hosts"] = tuple(server["allowed_hosts"])
+    extra = [h.strip() for h in os.environ.get("ALLOWED_HOSTS", "").split(",") if h.strip()]
+    server["allowed_hosts"] = (*server["allowed_hosts"], *extra)
     server["timing_log"] = ROOT / server["timing_log"]
     vad["model"] = ROOT / vad["model"]
     asr["model_dir"] = ROOT / asr["model_dir"]

@@ -121,7 +121,7 @@ class Session:
 
     async def _run(self, question: str | np.ndarray, turn_id: int) -> None:
         timing = Timing()
-        record = {"time": time.strftime("%Y-%m-%dT%H:%M:%S"), "turn_id": turn_id, "mode": self._mode,
+        record = {"time": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "turn_id": turn_id, "mode": self._mode,
                   "source": "text" if isinstance(question, str) else "voice", "outcome": "ok"}
         try:
             if not isinstance(question, str):
