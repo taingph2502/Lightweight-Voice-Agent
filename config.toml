@@ -1,7 +1,7 @@
 # Đường dẫn tính từ thư mục gốc dự án. Biến môi trường OLLAMA_URL, TTS_HOST, TTS_PORT, RAG_FOLDER ghi đè giá trị ở đây.
 
 [server]
-# Tên máy được phép mở WebSocket từ trình duyệt. Thêm tên máy Tailscale khi dùng điện thoại.
+# Tên máy được phép mở WebSocket từ trình duyệt. Biến môi trường ALLOWED_HOSTS thêm vào danh sách này.
 allowed_hosts = ["localhost", "127.0.0.1"]
 timing_log = "logs/timing.jsonl"
 history_turns = 6
@@ -9,7 +9,7 @@ history_turns = 6
 [vad]
 model = "models/silero_vad.onnx"
 threshold = 0.5
-min_silence = 0.6   # giây; tạm, sẽ chọn lại từ phép đo ở chặng 4
+min_silence = 0.7   # giây; ngưỡng nhỏ nhất cắt ngang không quá 5% câu ngắn, xem eval/results/BAO_CAO.md
 min_speech = 0.25
 max_speech = 20.0
 pre_roll = 0.3
