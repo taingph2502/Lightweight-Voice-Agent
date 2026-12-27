@@ -27,6 +27,16 @@ class FakeLlm:
         return {"ok": True, "detail": self.modes[mode]}
 
 
+class FakeRag:
+    def __init__(self, hits=(), passages=()):
+        self.hits, self.passages = list(hits), list(passages) or [h[1] for h in hits]
+        self.queries = []
+
+    def search(self, question, previous=None):
+        self.queries.append((question, previous))
+        return self.hits
+
+
 class FakeTts:
     def __init__(self, delay=0.0, fail=False):
         self.delay, self.fail = delay, fail

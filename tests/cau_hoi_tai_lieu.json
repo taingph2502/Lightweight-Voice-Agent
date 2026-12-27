@@ -1,0 +1,25 @@
+{
+  "ghi_chu": "Tài liệu trong tai_lieu/ và các câu hỏi này do AI soạn để kiểm tra chức năng, không phải dữ liệu thật và không dùng làm chỉ số chất lượng.",
+  "cau_hoi": [
+    {"hoi": "Máy in ở tầng hai bảo hành đến khi nào?", "file": "van_phong/may_in.md"},
+    {"hoi": "Máy in hỏng thì gọi ai?", "file": "van_phong/may_in.md"},
+    {"hoi": "Mật khẩu wifi khách lấy ở đâu?", "file": "van_phong/wifi.md"},
+    {"hoi": "Làm sao xem log của dịch vụ docker?", "file": "van_phong/docker.md"},
+    {"hoi": "Muốn đổi cổng của server thì sửa ở đâu?", "file": "van_phong/docker.md"},
+    {"hoi": "Một năm được nghỉ phép bao nhiêu ngày?", "file": "van_phong/nghi_phep.md"},
+    {"hoi": "Phòng Trúc chứa được mấy người?", "file": "van_phong/phong_hop.md"},
+    {"hoi": "Thứ Bảy thư viện mở cửa mấy giờ?", "file": "thu_vien/gio_mo_cua.md"},
+    {"hoi": "Trả sách trễ bị phạt bao nhiêu tiền?", "file": "thu_vien/muon_tra_sach.md"},
+    {"hoi": "Sinh viên làm thẻ thư viện hết bao nhiêu?", "file": "thu_vien/the_ban_doc.md"},
+    {"hoi": "In màu một trang giá bao nhiêu?", "file": "thu_vien/may_tinh.md"},
+    {"hoi": "Bạc xỉu giá bao nhiêu?", "file": "quan_ca_phe/thuc_don.md"},
+    {"hoi": "Ca tối làm từ mấy giờ đến mấy giờ?", "file": "quan_ca_phe/ca_lam.md"},
+    {"hoi": "Máy pha cà phê nháy đèn đỏ là bị gì?", "file": "quan_ca_phe/may_pha.md"},
+    {"hoi": "Đơn bao nhiêu tiền thì được miễn phí giao hàng?", "file": "quan_ca_phe/giao_hang.md"},
+    {"hoi": "Máy chiếu bảo hành bao lâu?", "file": null},
+    {"hoi": "Số điện thoại của giám đốc là gì?", "file": null},
+    {"hoi": "Vì sao trời có màu xanh?", "file": null},
+    {"hoi": "Vé xem phim cuối tuần giá bao nhiêu?", "file": null},
+    {"hoi": "Thủ đô của Úc là thành phố nào?", "file": null}
+  ]
+}

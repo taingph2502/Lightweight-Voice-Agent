@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 
 from agent.llm import LlmError
-from agent.pipeline import Engine, Timing, build_messages, heard_to_text, reply
+from agent.pipeline import Engine, RagError, Timing, heard_to_text, refused, reply, think
 from agent.vad import RATE, SpeechEnd, SpeechStart, Vad
 
 log = logging.getLogger("lrva")
@@ -140,8 +140,8 @@ class Session:
         except asyncio.CancelledError:
             record["outcome"] = "cancelled"
             raise
-        except LlmError as e:
-            record["outcome"] = "llm_error"
+        except (LlmError, RagError) as e:
+            record["outcome"] = "rag_error" if isinstance(e, RagError) else "llm_error"
             await self._error(str(e))
             await self._rest()
         except Exception:
@@ -166,11 +166,13 @@ class Session:
             play_until = max(play_until, time.monotonic()) + len(pcm) / 2 / rate
             await self._send_bytes(AUDIO_HEADER.pack(turn_id, rate) + pcm)
 
-        messages = build_messages(self._history, question)
-        answer, tts_error = await reply(self._engine.llm, self._engine.tts, messages, self._mode,
-                                        on_token, on_audio, timing)
+        tokens, sources = await think(self._engine, self._history, question, self._mode, timing)
+        answer, tts_error = await reply(tokens, self._engine.tts, on_token, on_audio, timing)
         if answer:
             self._history.append((question, answer))
+            if sources and not refused(answer):
+                await self._send_json({"type": "sources", "turn_id": turn_id,
+                                       "items": [{"file": p.file, "heading": p.heading} for p in sources]})
         else:
             record["outcome"] = "empty_answer"
             await self._error("Model không trả lời, bạn hỏi lại nhé.")

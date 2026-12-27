@@ -1,0 +1,133 @@
+"""Tìm đoạn tài liệu liên quan bằng embedding e5, chạy CPU."""
+
+import hashlib
+import logging
+import re
+from collections.abc import Sequence
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+import onnxruntime
+from tokenizers import Padding, Tokenizer, Truncation
+
+log = logging.getLogger("lrva")
+
+MAX_WORDS = 200
+VERSION = "1"  # tăng khi đổi cách cắt đoạn hoặc model, để cache cũ bị bỏ
+_HEADING = re.compile(r"^(#{1,6})\s+(.*)$")
+# Câu nối tiếp thường ngắn và mở đầu, hoặc có đại từ, trỏ về câu trước.
+_FOLLOW_UP = re.compile(r"^(thế|vậy|còn|rồi|nếu vậy|thì sao)\b|\b(nó|cái đó|cái này|chỗ đó|ở đó|cái nào)\b", re.I)
+FOLLOW_UP_WORDS = 10
+
+
+@dataclass(frozen=True)
+class Passage:
+    file: str  # tính từ thư mục tài liệu, dùng dấu /
+    heading: str
+    text: str
+
+    @property
+    def content(self) -> str:
+        return f"{self.heading}: {self.text}" if self.heading else self.text
+
+
+def split_document(file: str, text: str) -> list[Passage]:
+    """Cắt theo tiêu đề; mục dài hơn MAX_WORDS thì cắt tiếp ở ranh giới dòng hoặc câu."""
+    passages: list[Passage] = []
+    path: list[tuple[int, str]] = []
+    body: list[str] = []
+
+    def close() -> None:
+        heading = " - ".join(t for _, t in path)
+        words: list[str] = []
+        for piece in re.split(r"(?<=[.!?])\s+|\n+", "\n".join(body)):
+            new = piece.split()
+            if words and len(words) + len(new) > MAX_WORDS:
+                passages.append(Passage(file, heading, " ".join(words)))
+                words = []
+            words += new
+        if words:
+            passages.append(Passage(file, heading, " ".join(words)))
+        body.clear()
+
+    for line in text.splitlines():
+        if m := _HEADING.match(line):
+            close()
+            level = len(m[1])
+            while path and path[-1][0] >= level:
+                path.pop()
+            path.append((level, m[2].strip()))
+        else:
+            body.append(line)
+    close()
+    return passages
+
+
+def is_follow_up(question: str) -> bool:
+    return len(question.split()) <= FOLLOW_UP_WORDS and _FOLLOW_UP.search(question.strip()) is not None
+
+
+class Embedder:
+    def __init__(self, model_dir: Path, num_threads: int = 4) -> None:
+        options = onnxruntime.SessionOptions()
+        options.intra_op_num_threads = num_threads
+        self._session = onnxruntime.InferenceSession(
+            str(model_dir / "model.onnx"), options, providers=["CPUExecutionProvider"])
+        tokenizer = Tokenizer.from_file(str(model_dir / "tokenizer.json"))
+        tokenizer.truncation = Truncation(max_length=512)
+        tokenizer.padding = Padding(pad_id=1, pad_token="<pad>")
+        self._tokenizer = tokenizer.compile()
+
+    def __call__(self, texts: Sequence[str]) -> np.ndarray:
+        out = []
+        for i in range(0, len(texts), 16):
+            encoded = self._tokenizer.encode_batch(list(texts[i : i + 16]))
+            ids = np.array([e.ids for e in encoded], np.int64)
+            mask = np.array([e.attention_mask for e in encoded], np.int64)
+            hidden = self._session.run(["last_hidden_state"], {
+                "input_ids": ids, "attention_mask": mask, "token_type_ids": np.zeros_like(ids)})[0]
+            mean = (hidden * mask[..., None]).sum(1) / mask.sum(1, keepdims=True)
+            out.append(mean / np.linalg.norm(mean, axis=1, keepdims=True))
+        return np.concatenate(out).astype(np.float32)
+
+
+class Rag:
+    def __init__(self, folder: Path, embedder: Embedder, cache_dir: Path, top_k: int, min_score: float) -> None:
+        self._embed, self._top_k, self._min_score = embedder, top_k, min_score
+        self.passages: list[Passage] = []
+        vectors: list[np.ndarray] = []
+        files = sorted(p for p in folder.rglob("*") if p.is_file() and p.suffix.lower() in (".md", ".txt"))
+        for path in files:
+            name = path.relative_to(folder).as_posix()
+            try:
+                text = path.read_text(encoding="utf-8-sig")
+            except UnicodeDecodeError:
+                log.warning("bỏ qua %s: không phải UTF-8", name)
+                continue
+            if passages := split_document(name, text):
+                self.passages += passages
+                vectors.append(self._cached(cache_dir, passages))
+        self._matrix = np.concatenate(vectors) if vectors else np.empty((0, 1), np.float32)
+
+    def _cached(self, cache_dir: Path, passages: list[Passage]) -> np.ndarray:
+        texts = [f"passage: {p.content}" for p in passages]
+        key = hashlib.sha256("\0".join([VERSION, *texts]).encode()).hexdigest()
+        path = cache_dir / f"{key}.npy"
+        if path.exists():
+            return np.load(path)
+        vectors = self._embed(texts)
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        np.save(path, vectors)
+        return vectors
+
+    def search(self, question: str, previous: str | None = None) -> list[tuple[float, Passage]]:
+        """Các đoạn đạt ngưỡng, điểm cao trước. Câu nối tiếp được ghép với câu hỏi trước đó."""
+        if not self.passages:
+            return []
+        query = f"{previous} {question}" if previous and is_follow_up(question) else question
+        scores = self._matrix @ self._embed([f"query: {query}"])[0]
+        best = np.argsort(-scores)[: self._top_k]
+        if scores[best[0]] < self._min_score:
+            return []
+        return [(float(scores[i]), self.passages[i]) for i in best]

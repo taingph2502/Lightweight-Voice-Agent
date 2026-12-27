@@ -13,6 +13,7 @@ import uvicorn
 import websockets
 
 from agent.config import ROOT
+from agent.rag import Embedder, Rag
 from agent.server import create_app
 from agent.vad import RATE, SpeechEnd
 
@@ -39,6 +40,28 @@ def test_cli_wav_to_wav(spoken, tmp_path):
     pcm, sr = sf.read(answer)
     assert len(pcm) / sr > 0.5
     assert np.abs(pcm).max() > 0.05
+
+
+CASES = json.loads((ROOT / "tests/cau_hoi_tai_lieu.json").read_text(encoding="utf-8"))["cau_hoi"]
+
+
+def test_rag_finds_the_right_file(engine):
+    assert engine.rag is not None, engine.rag_error
+    missed = [c["hoi"] for c in CASES
+              if c["file"] and c["file"] not in [p.file for _, p in engine.rag.search(c["hoi"])]]
+    assert missed == []
+
+
+def test_rag_follow_up(engine):
+    hits = engine.rag.search("Thế còn tầng ba?", "Máy in ở tầng hai bảo hành đến khi nào?")
+    assert hits[0][1].file == "van_phong/may_in.md"
+
+
+def test_changing_folder_changes_domain(engine):
+    r = engine.cfg.rag
+    library = Rag(r.folder / "thu_vien", Embedder(r.model_dir), r.cache, r.top_k, r.min_score)
+    assert {p.file.split("/")[0] for p in library.passages} == {
+        "gio_mo_cua.md", "muon_tra_sach.md", "the_ban_doc.md", "phong_tu_hoc.md", "may_tinh.md"}
 
 
 def test_voice_over_real_websocket(spoken):

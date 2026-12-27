@@ -4,9 +4,10 @@ from dataclasses import replace
 
 import numpy as np
 import pytest
-from fakes import FakeLlm, FakeTts
+from fakes import FakeLlm, FakeRag, FakeTts
 
 from agent.config import load_config
+from agent.rag import Passage
 from agent.session import AUDIO_HEADER, Session
 from agent.vad import SpeechEnd, SpeechStart
 
@@ -34,10 +35,11 @@ class FakeAsr:
 class FakeEngine:
     asr_error = "thiếu model"
 
-    def __init__(self, tmp_path, llm=None, tts=None, asr=None):
+    def __init__(self, tmp_path, llm=None, tts=None, asr=None, rag=None):
         cfg = load_config()
         self.cfg = replace(cfg, server=replace(cfg.server, timing_log=tmp_path / "t.jsonl", history_turns=2))
         self.llm, self.tts, self.asr = llm or FakeLlm(), tts or FakeTts(), asr
+        self.rag = rag or FakeRag()
         self.vad = FakeVad()
 
     def new_vad(self):
@@ -158,6 +160,27 @@ def test_empty_transcript_goes_back_to_listening(tmp_path):
         await c.until(lambda: len(c.states()) == 3)
         assert c.states()[-1] == "listening"
         assert len(c.of("error")) == 1
+
+    asyncio.run(main())
+
+
+def test_sources_and_not_found(tmp_path):
+    good, weak = Passage("a.md", "A", "x"), Passage("b.md", "B", "y")
+
+    async def main():
+        rag, llm = FakeRag([(0.9, good), (0.8, weak)]), FakeLlm()
+        c = Client(FakeEngine(tmp_path, llm=llm, rag=rag))
+        await c.session.on_message({"type": "text", "text": "một"})
+        await c.until(lambda: c.states()[-1] == "idle")
+        assert [s["file"] for s in c.of("sources")[0]["items"]] == ["a.md"]
+        assert "A: x" in llm.calls[0][0][0]["content"]
+        rag.hits = []  # không đoạn nào đạt ngưỡng: không gọi LLM
+        await c.session.on_message({"type": "text", "text": "hai"})
+        await c.until(lambda: c.states().count("idle") == 2)
+        assert len(llm.calls) == 1
+        assert len(c.of("sources")) == 1
+        assert c.of("audio")[-1]["said"] == "Tôi không tìm thấy trong tài liệu."
+        assert rag.queries == [("một", None), ("hai", "một")]
 
     asyncio.run(main())
 

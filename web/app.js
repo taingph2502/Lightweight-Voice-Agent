@@ -6,7 +6,7 @@ const STATES = {
   thinking: "Đang nghĩ…",
   speaking: "Đang nói…",
 };
-const SERVICES = { asr: "nghe", llm: "trả lời", tts: "đọc" };
+const SERVICES = { asr: "nghe", rag: "tài liệu", llm: "trả lời", tts: "đọc" };
 const ECHO_TAIL_MS = 250; // chờ tiếng loa tắt hẳn rồi mới báo máy chủ mở mic lại
 
 let ctx; // AudioContext, chỉ tạo sau một thao tác chạm
@@ -176,6 +176,9 @@ function onMessage(msg) {
     case "audio_end":
       player.endedTurn = msg.turn_id;
       player.report();
+      break;
+    case "sources":
+      add("source", `Nguồn: ${msg.items.map((s) => `${s.file} (${s.heading})`).join("; ")}`);
       break;
     case "timing":
       showTiming(msg);

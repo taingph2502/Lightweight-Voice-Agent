@@ -18,7 +18,7 @@ def run(llm, tts, cancel_after=None):
         audio.append((time.perf_counter(), pcm.decode()))
 
     async def main():
-        task = asyncio.create_task(reply(llm, tts, [], "fast", on_token, on_audio, timing))
+        task = asyncio.create_task(reply(llm.stream([], "fast"), tts, on_token, on_audio, timing))
         if cancel_after is None:
             return await task
         await asyncio.sleep(cancel_after)

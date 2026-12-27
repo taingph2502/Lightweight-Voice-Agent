@@ -14,7 +14,7 @@ import soundfile as sf
 
 from agent.config import load_config
 from agent.llm import LlmError
-from agent.pipeline import Engine, Timing, build_messages, heard_to_text, reply
+from agent.pipeline import Engine, RagError, Timing, heard_to_text, refused, reply, think
 
 
 async def run(args: argparse.Namespace) -> int:
@@ -32,10 +32,10 @@ async def run(args: argparse.Namespace) -> int:
         chunks.append(pcm)
 
     try:
+        engine.load()
         if args.text:
             question, timing = args.text, Timing()
         else:
-            engine.load()
             if engine.asr is None:
                 print(f"LỖI: {engine.asr_error}", file=sys.stderr)
                 return 1
@@ -47,13 +47,15 @@ async def run(args: argparse.Namespace) -> int:
         if not question:
             print("LỖI: không nghe thấy lời nói trong file", file=sys.stderr)
             return 1
-        answer, tts_error = await reply(engine.llm, engine.tts, build_messages([], question), args.mode,
-                                        on_token, on_audio, timing)
-    except (LlmError, OSError) as e:
+        tokens, sources = await think(engine, [], question, args.mode, timing)
+        answer, tts_error = await reply(tokens, engine.tts, on_token, on_audio, timing)
+    except (LlmError, RagError, OSError) as e:
         print(f"LỖI: {e}", file=sys.stderr)
         return 1
     finally:
         await engine.llm.close()
+    if sources and not refused(answer):
+        print("Nguồn: " + "; ".join(f"{p.file} ({p.heading})" for p in sources))
     print(f"Đáp : {answer}\nThời gian (ms, tính từ lúc nhận câu hỏi): {timing.ms}", flush=True)
     if tts_error or not chunks:
         print(f"LỖI: {tts_error or 'không có âm thanh trả lời'}", file=sys.stderr)
