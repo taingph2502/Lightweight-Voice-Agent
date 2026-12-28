@@ -38,6 +38,8 @@ Trình duyệt chỉ cho dùng mic trên HTTPS, nên điện thoại đi qua [Ta
    tailscale serve --bg 8000
    ```
 
+   Báo không tìm thấy lệnh `tailscale` thì mở cửa sổ PowerShell mới, vì cửa sổ mở trước khi cài chưa biết lệnh này.
+
 4. Ghi tên máy đó (không có `https://`) vào file `.env` cạnh `compose.yaml`, rồi chạy lại `docker compose up -d`:
 
    ```
