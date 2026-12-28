@@ -290,7 +290,7 @@ Bộ câu hỏi về quy định lao động do AI soạn, **chưa có người 
 {data["steps"]} câu nhiều bước (phải áp dụng quy định vào số liệu của người hỏi). Câu hỏi đưa vào bằng chữ, nên chưa tính lỗi nghe.
 
 **Tìm tài liệu**, {r["passages"]} đoạn, lấy {r["top_k"]} đoạn, chạy CPU: đúng điều luật đứng đầu {ci(r["top1"])}; đúng điều luật có trong kết quả
-{ci(r["found"])}; ngưỡng điểm chặn được {ci(r["blocked"])} câu ngoài phạm vi, phần còn lại do LLM từ chối.
+{ci(r["found"])}, riêng câu nhiều bước {ci(r["steps_found"])}; ngưỡng điểm chặn được {ci(r["blocked"])} câu ngoài phạm vi, phần còn lại do LLM từ chối.
 
 {table(["Câu trả lời", *(MODES[m] for m in modes)], rows)}
 Model 4B trả lời hơi khác nhau giữa các lần chạy, nên số câu đúng dao động vài câu.
