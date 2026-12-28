@@ -41,6 +41,4 @@ volumes:
   agent-cache:
   agent-logs:
   tts-models:
-    name: lrva-spike-models
   tts-cache:
-    name: lrva-spike-cache

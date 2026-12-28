@@ -33,7 +33,7 @@ TOP_K = 3
 REGIONS, SUMS = 220, 560
 MISSING_REGIONS, MISSING_SUMS = 50, 90
 TOO_CLOSE = 0.85  # câu huấn luyện giống một câu đánh giá hơn mức này thì bỏ
-REFUSALS = 0.1  # tỉ lệ mẫu từ chối; đã thử 0,26 và 0,1, từ chối nhầm không khác rõ (docs/PLAN.md)
+REFUSALS = 0.1  # tỉ lệ mẫu từ chối; đã thử 0,26 và 0,1, từ chối nhầm không khác rõ (docs/THU_NGHIEM.md)
 REPEATS = 0.87  # đoạn giống một đoạn đánh giá từ mức này là nhắc lại cùng nội dung
 SAME = 0.8  # đoạn khác giống đoạn nguồn hơn mức này có thể cũng chứa đáp án
 
