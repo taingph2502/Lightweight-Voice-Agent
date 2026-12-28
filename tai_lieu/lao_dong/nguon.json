@@ -1,0 +1,114 @@
+{
+ "ra_soat_hieu_luc": "2026-12-28",
+ "van_ban": [
+  {
+   "file": "bo_luat_lao_dong.md",
+   "so_hieu": "18/VBHN-VPQH (hợp nhất Bộ luật 45/2019/QH14)",
+   "hieu_luc_tu": "2021-01-01",
+   "ghi_chu": "Đã gồm sửa đổi của các Luật 71/2025/QH15, 113/2025/QH15, 124/2025/QH15. Luật 52/2026/QH16 sửa tiếp từ 2027-03-01 (thêm ngày nghỉ 27/7 và 24/11, cho thuê lại lao động...), chưa đưa vào.",
+   "bo_qua": {
+    "Điều 219": "sửa luật khác; phần về lương hưu đã được Luật Bảo hiểm xã hội 2024 thay"
+   },
+   "sua_doi": [],
+   "nguon": [
+    {
+     "url": "https://congbaocdn.chinhphu.vn/180507251028987904/2026/3/5/468971-1772684381_v1_1772690833_signed.pdf",
+     "sha256": "9f0ead44c45112ca46882b01036179c23772d1494f7af32024c07f2366a62d27"
+    }
+   ]
+  },
+  {
+   "file": "luat_bao_hiem_xa_hoi.md",
+   "so_hieu": "41/2024/QH15",
+   "hieu_luc_tu": "2025-07-01",
+   "ghi_chu": "Tự hợp nhất sửa đổi của các Luật 73, 84, 113 và 142/2025/QH15, xem mục sua_doi. Luật 53/2026/QH16 sửa tiếp từ 2027-03-01, chưa đưa vào.",
+   "bo_qua": {
+    "Điều 139": "sửa luật khác"
+   },
+   "sua_doi": [
+    "Điều 16: điểm s khoản 1 Điều 62 Luật 84/2025/QH15",
+    "Điều 17: điểm s khoản 1 Điều 62 Luật 84/2025/QH15",
+    "Điều 136: điểm s khoản 1 Điều 62 Luật 84/2025/QH15",
+    "Điều 137: điểm s khoản 1 Điều 62 Luật 84/2025/QH15",
+    "Điều 137: điểm s khoản 1 Điều 62 Luật 84/2025/QH15",
+    "Điều 53: khoản 2 Điều 29 Luật 113/2025/QH15",
+    "Điều 66: Điều 40 Luật 73/2025/QH15",
+    "Điều 37: khoản 2 của điều sửa đổi luật liên quan, Luật 142/2025/QH15"
+   ],
+   "nguon": [
+    {
+     "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2024/9/41-2024-qh15.pdf",
+     "sha256": "d46db2fcf0a62e8d788f99612071c881bbba0e00ec1992691f615fd1832ce8e8"
+    }
+   ]
+  },
+  {
+   "file": "luat_viec_lam.md",
+   "so_hieu": "74/2025/QH15",
+   "hieu_luc_tu": "2026-01-01",
+   "ghi_chu": "Luật 52/2026/QH16 sửa từ 2027-03-01, chưa đưa vào.",
+   "bo_qua": {
+    "Điều 53": "sửa luật khác"
+   },
+   "sua_doi": [],
+   "nguon": [
+    {
+     "url": "https://congbaocdn.chinhphu.vn/CongBaoCP/VanBan/2025/6/45562/57700-1-2025967-96874-2025-qh15.pdf",
+     "sha256": "63cf9e29dc924956a1dcc6e28dab4ba9b518866241d0eaddca07f7e168761cc7"
+    }
+   ]
+  },
+  {
+   "file": "nghi_dinh_145_2020.md",
+   "so_hieu": "145/2020/NĐ-CP",
+   "hieu_luc_tu": "2021-02-01",
+   "ghi_chu": "Bản gốc năm 2020, chưa có bản hợp nhất. Tên cơ quan (Bộ, Sở Lao động...) và thẩm quyền đã đổi sau khi sắp xếp bộ máy; nội dung về thẩm quyền, thủ tục có thể không còn đúng. Không gồm phụ lục.",
+   "bo_qua": {
+    "Điều 12-36": "cho thuê lại lao động: thủ tục đã đổi từ 2026-07-01 theo Nghị quyết 66.18/2026/NQ-CP",
+    "Điều 114-115": "điều khoản thi hành"
+   },
+   "sua_doi": [],
+   "nguon": [
+    {
+     "url": "https://congbaocdn.chinhphu.vn/CongBaoCP/VanBan/2020/12/32732/33806-1-20201203-1204145-2020-nd-cp.pdf",
+     "sha256": "3131bee5778b06390f4f62fcffb751fdd78bf14f1a834ae17e0f9c1f319ca65a"
+    },
+    {
+     "url": "https://congbaocdn.chinhphu.vn/CongBaoCP/VanBan/2020/12/32732/33809-1-20201205-1206145-2020-nd-cp.pdf",
+     "sha256": "38de13854df47d0e27ee497b86272f874742cea7e68f1be26d81587ff95f170b"
+    }
+   ]
+  },
+  {
+   "file": "nghi_dinh_135_2020.md",
+   "so_hieu": "135/2020/NĐ-CP",
+   "hieu_luc_tu": "2021-01-01",
+   "ghi_chu": "Không gồm phụ lục đối chiếu tháng sinh.",
+   "bo_qua": {
+    "Điều 7": "chuyển tiếp, dẫn chiếu Luật Bảo hiểm xã hội 2014 đã hết hiệu lực",
+    "Điều 8-9": "điều khoản thi hành"
+   },
+   "sua_doi": [],
+   "nguon": [
+    {
+     "url": "https://congbaocdn.chinhphu.vn/CongBaoCP/VanBan/2020/11/32525/33432-1-20201117-1118135-2020-nd-cp.pdf",
+     "sha256": "0348497f54794e9b476958cb0716d00ac7847d6edfe1e5b6416acaae7478550a"
+    }
+   ]
+  },
+  {
+   "file": "nghi_dinh_399_2026.md",
+   "so_hieu": "399/2026/NĐ-CP",
+   "hieu_luc_tu": "2027-01-01",
+   "ghi_chu": "Tới hết 2026-12-31 vẫn áp dụng Nghị định 293/2025/NĐ-CP với mức thấp hơn.",
+   "bo_qua": {},
+   "sua_doi": [],
+   "nguon": [
+    {
+     "url": "https://congbaocdn.chinhphu.vn/180507251028987904/2026/11/11/470908-1794216502_v1_1794359009_signed.pdf",
+     "sha256": "5d96d400200afc6021307aa4b18ae0c08065e6e18b8f6ec2fb184aa90bbd6378"
+    }
+   ]
+  }
+ ]
+}

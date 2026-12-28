@@ -20,6 +20,55 @@ def test_long_section_is_split_without_losing_words():
     assert " ".join(p.text for p in parts) == text
 
 
+def words(n):
+    return " ".join(["từ"] * n)
+
+
+def test_long_article_is_cut_between_clauses():
+    text = f"## Điều 1. Nghỉ\n1. {words(90)}.\n2. {words(90)}.\n3a. {words(90)}.\n4. {words(90)}."
+    parts = [p.text for p in split_document("a.md", text)]
+    assert [[x.split()[0] for x in p.splitlines()] for p in parts] == [["1.", "2."], ["3a.", "4."]]
+
+
+def test_points_keep_the_sentence_that_introduces_them():
+    text = f"""## Điều 53. Thai sản
+1. {words(150)}.
+2. Lao động nam khi vợ sinh con được nghỉ như sau:
+a) 05 ngày {words(100)};
+b) 07 ngày {words(60)};
+c) 10 ngày {words(100)}.
+3. Hết."""
+    parts = [p.text for p in split_document("a.md", text)]
+    lead = "2. Lao động nam khi vợ sinh con được nghỉ như sau:"
+    assert parts[1].startswith(f"{lead}\na) 05 ngày")
+    assert parts[2].startswith(f"{lead}\nc) 10 ngày")
+    assert parts[3] == "3. Hết."
+    assert max(len(p.split()) for p in parts) <= MAX_WORDS
+
+
+def test_article_introduction_is_repeated_for_every_clause():
+    text = f"## Điều 5. Lương\nTiền lương được tính như sau:\n1. {words(150)}.\n2. {words(150)}."
+    parts = [p.text for p in split_document("a.md", text)]
+    assert [p.splitlines()[0] for p in parts] == ["Tiền lương được tính như sau:"] * 2
+
+
+def test_nested_points_keep_both_introductions():
+    text = f"## Điều 89\n5. Quy định riêng:\nd) Không báo trước khi:\nd1) {words(120)};\nd2) {words(120)}."
+    parts = [p.text for p in split_document("a.md", text)]
+    assert [p.splitlines()[:2] for p in parts] == [["5. Quy định riêng:", "d) Không báo trước khi:"]] * 2
+
+
+def test_long_introduction_is_not_repeated_whole():
+    text = f"## Điều 5\n1. {words(100)}. Trường hợp gồm:\na) {words(120)};\nb) {words(120)}."
+    parts = [p.text for p in split_document("a.md", text)]
+    assert parts[0].startswith("1. từ")
+    assert [p.splitlines()[0] for p in parts[1:]] == ["Trường hợp gồm:"] * 2
+
+    text = f"## Điều 8\n3. Thời gian tính trợ cấp {words(100)}, trong đó:\na) {words(120)};\nb) {words(120)}."
+    parts = [p.text for p in split_document("a.md", text)]
+    assert [p.splitlines()[0][:25] for p in parts[-2:]] == ["3. Thời gian tính trợ cấp"] * 2
+
+
 @pytest.mark.parametrize(("text", "expected"), [
     ("Thế còn tầng ba?", True), ("Còn máy in tầng ba thì sao?", True), ("Nó giá bao nhiêu?", True),
     ("Mật khẩu wifi khách lấy ở đâu?", False), ("Máy in hỏng thì gọi ai?", False),
@@ -64,3 +113,18 @@ def test_search_threshold_cache_and_follow_up(tmp_path):
 
 def test_empty_folder(tmp_path):
     assert Rag(tmp_path, CountingEmbedder(), tmp_path / "c", 3, 0.8).search("gì đó") == []
+
+
+def test_lead_keeps_the_condition_next_to_the_list():
+    special = "Riêng trường hợp phải phẫu thuật thì được nghỉ như sau:"
+    text = f"## Điều 53\n2. Quy định chung {words(75)}.\n{special}\na) {words(120)};\nb) {words(120)}."
+    parts = [p.text for p in split_document("a.md", text)]
+    points = [p for p in parts if "\na) " in p or "\nb) " in p]
+    assert [p.splitlines()[0] for p in points] == [special] * 2
+
+
+def test_sentence_ending_in_a_number_is_still_a_boundary():
+    parts = [p.text for p in split_document("a.md", "Máy in hỏng thì gọi số 204. " * 60)]
+    assert all(len(p.split()) <= MAX_WORDS for p in parts)
+    numbered = [p.text for p in split_document("a.md", f"## A\n1. {words(150)}. {words(150)}.")]
+    assert numbered[0].startswith("1. từ")

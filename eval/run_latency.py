@@ -10,6 +10,7 @@ xác nghe. Chạy riêng phép đo này, không chạy việc nặng khác cùng
 import argparse
 import asyncio
 import json
+import os
 import re
 import socket
 import subprocess
@@ -165,6 +166,7 @@ def main() -> None:
     log.parent.mkdir(exist_ok=True)
     with log.open("w", encoding="utf-8") as f:
         server = subprocess.Popen([sys.executable, "-m", "agent.server", "--port", str(port)], cwd=ROOT,
+                                  env=os.environ | {"RAG_FOLDER": "tests/tai_lieu_mau"},  # khớp bộ câu hỏi đo
                                   stdout=f, stderr=subprocess.STDOUT)
         try:
             out = asyncio.run(measure(args, port))

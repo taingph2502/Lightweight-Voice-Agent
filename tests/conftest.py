@@ -1,15 +1,17 @@
 import asyncio
+from dataclasses import replace
 
 import pytest
 
-from agent.config import load_config
+from agent.config import ROOT, load_config
 from agent.pipeline import Engine
 
 
 @pytest.fixture(scope="session")
 def engine():
     """Engine thật; chỉ dùng trong test đánh dấu integration."""
-    e = Engine(load_config())
+    cfg = load_config()
+    e = Engine(replace(cfg, rag=replace(cfg.rag, folder=ROOT / "tests/tai_lieu_mau")))
     e.load()
     assert e.asr is not None, e.asr_error
     return e
