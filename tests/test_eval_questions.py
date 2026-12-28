@@ -5,7 +5,7 @@ import re
 import pytest
 
 from agent.config import ROOT
-from eval.run_rag import questions
+from eval.run_rag import correct, questions
 
 SINGLE, STEPS = questions("cau_hoi_lao_dong"), questions("cau_hoi_nhieu_buoc")
 SECTIONS = {f"{path.stem}: {part.splitlines()[0]}": part
@@ -47,6 +47,12 @@ def test_calculation_gives_the_answer(case):
     # Tiền ghi bằng triệu hoặc nghìn đồng, nên so các chữ số có nghĩa.
     digits = [re.sub(r"\D", "", x).rstrip("0") for x in case["dap_an"][0]]
     assert re.sub(r"\D", "", right).strip("0") in digits
+
+
+def test_wrong_unit_is_not_correct():
+    groups = [["1,8 triệu", "1.800.000", "1 triệu 800"]]
+    assert correct("Được 1.800.000 đồng.", groups) and correct("Được 1 triệu 800 nghìn.", groups)
+    assert not correct("Được 1.800.000 nghìn.", groups)
 
 
 def test_out_of_scope_questions_have_no_source():

@@ -286,7 +286,7 @@ def rag_section(data: dict) -> str:
         ("refused", "Từ chối đúng câu ngoài phạm vi"), ("steps", "Đúng câu nhiều bước"))]
     return f"""## 6. Trả lời theo tài liệu
 
-Bộ câu hỏi về quy định lao động do AI soạn, **chưa có người duyệt**: {data["questions"]} câu một bước, {data["outside"]} câu ngoài phạm vi,
+Bộ câu hỏi về quy định lao động do AI soạn, chủ dự án đã duyệt: {data["questions"]} câu một bước, {data["outside"]} câu ngoài phạm vi,
 {data["steps"]} câu nhiều bước (phải áp dụng quy định vào số liệu của người hỏi). Câu hỏi đưa vào bằng chữ, nên chưa tính lỗi nghe.
 
 **Tìm tài liệu**, {r["passages"]} đoạn, lấy {r["top_k"]} đoạn, chạy CPU: đúng điều luật đứng đầu {ci(r["top1"])}; đúng điều luật có trong kết quả

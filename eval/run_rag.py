@@ -38,15 +38,19 @@ def is_source(passage: Passage, sources: list[str]) -> bool:
 
 
 def _plain(text: str) -> str:
-    return re.sub(r"\b0+(?=\d)", "", text.lower())
+    return re.sub(r"(?<![\w.,])0+(?=\d)", "", text.lower())
 
 
 def correct(answer: str, groups: list[list[str]]) -> bool:
-    """Mọi nhóm đều có ít nhất một lựa chọn xuất hiện trọn từ. "05 ngày" và "năm ngày" đều khớp "5"."""
+    """Mọi nhóm đều có ít nhất một lựa chọn xuất hiện trọn từ. "05 ngày" và "năm ngày" đều khớp "5".
+
+    "1.800.000 nghìn" không khớp "1.800.000" vì sai đơn vị.
+    """
     if refused(answer):
         return False
     texts = [_plain(answer), _plain(spoken_to_digits(answer))]
-    return all(any(re.search(rf"(?<![\w.,]){re.escape(_plain(x))}(?!\w|[.,]\d)", t) for x in group for t in texts)
+    end = r"(?!\w|[.,]\d|(?<=\.000)\s+(?:nghìn|ngàn|triệu))"
+    return all(any(re.search(rf"(?<![\w.,]){re.escape(_plain(x))}{end}", t) for x in group for t in texts)
                for group in groups)
 
 

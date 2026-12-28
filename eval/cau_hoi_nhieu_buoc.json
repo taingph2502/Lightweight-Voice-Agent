@@ -1,5 +1,5 @@
 {
- "ghi_chu": "Do AI soạn, chưa có người duyệt. Câu cần áp dụng quy định vào số liệu của người hỏi. Cách chấm giống cau_hoi_lao_dong.json. \"tinh\" là cách ra đáp án, để người duyệt kiểm lại; tiền tính bằng triệu hoặc nghìn đồng. Mọi điều luật có trong \"muc\" (cả hai file câu hỏi) được giữ riêng để đo, không dùng làm dữ liệu huấn luyện.",
+ "ghi_chu": "Do AI soạn, chủ dự án đã duyệt. Câu cần áp dụng quy định vào số liệu của người hỏi. Cách chấm giống cau_hoi_lao_dong.json. \"tinh\" là cách ra đáp án, để người duyệt kiểm lại; tiền tính bằng triệu hoặc nghìn đồng. Mọi điều luật có trong \"muc\" (cả hai file câu hỏi) được giữ riêng để đo, không dùng làm dữ liệu huấn luyện.",
  "cau_hoi": [
   {"hoi": "Lương tôi mười triệu, làm sáu năm chưa đóng bảo hiểm thất nghiệp thì trợ cấp thôi việc được bao nhiêu tiền?", "muc": ["bo_luat_lao_dong: Điều 46", "nghi_dinh_145_2020: Điều 8"], "tinh": "10 × 0,5 × 6 = 30", "dap_an": [["30 triệu", "30.000.000", "30.000 nghìn"]]},
   {"hoi": "Lương chính thức mười hai triệu thì thử việc được trả ít nhất bao nhiêu tiền?", "muc": ["bo_luat_lao_dong: Điều 26"], "tinh": "12 × 0,85 = 10,2", "dap_an": [["10,2 triệu", "10.200.000", "10 triệu 200", "10.2 triệu", "10.200 nghìn"]]},

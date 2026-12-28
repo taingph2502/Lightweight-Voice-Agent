@@ -118,7 +118,7 @@ Trợ lý bắt đầu nghe và soạn câu trả lời ngay khi im lặng 0,3 g
 
 ## 6. Trả lời theo tài liệu
 
-Bộ câu hỏi về quy định lao động do AI soạn, **chưa có người duyệt**: 170 câu một bước, 50 câu ngoài phạm vi,
+Bộ câu hỏi về quy định lao động do AI soạn, chủ dự án đã duyệt: 170 câu một bước, 50 câu ngoài phạm vi,
 80 câu nhiều bước (phải áp dụng quy định vào số liệu của người hỏi). Câu hỏi đưa vào bằng chữ, nên chưa tính lỗi nghe.
 
 **Tìm tài liệu**, 1046 đoạn, lấy 3 đoạn, chạy CPU: đúng điều luật đứng đầu 77,1% (70,6–82,9); đúng điều luật có trong kết quả
@@ -129,7 +129,7 @@ Bộ câu hỏi về quy định lao động do AI soạn, **chưa có người 
 | Trả lời đúng | 80,6% (74,7–86,5) | 92,4% (88,2–95,9) |
 | Từ chối nhầm câu có đáp án | 1,8% (0,0–4,1) | 2,4% (0,6–4,7) |
 | Từ chối đúng câu ngoài phạm vi | 80,0% (68,0–90,0) | 94,0% (86,0–100,0) |
-| Đúng câu nhiều bước | 16,2% (8,8–25,0) | 41,2% (30,0–52,5) |
+| Đúng câu nhiều bước | 15,0% (7,5–22,5) | 41,2% (30,0–52,5) |
 
 Model 4B trả lời hơi khác nhau giữa các lần chạy, nên số câu đúng dao động vài câu.
 
