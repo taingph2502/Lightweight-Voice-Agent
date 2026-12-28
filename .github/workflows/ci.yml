@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash  # bật pipefail, để lệnh hỏng trước dấu | vẫn làm bước đó hỏng
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Cài thư viện
+        run: uv sync --locked
+      - name: Kiểm tra kiểu viết mã
+        run: uv run ruff check
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: models
+          key: models-${{ hashFiles('scripts/download_models.py') }}
+      - name: Tải model VAD và e5
+        run: uv run python scripts/download_models.py vad e5
+      - name: Chạy test, không cho bỏ qua test nào
+        run: |
+          uv run pytest -rs | tee pytest.log
+          ! grep -q "^SKIPPED" pytest.log
+      - name: Báo cáo khớp với số liệu
+        run: |
+          uv run python -m eval.report
+          git diff --exit-code -- README.md eval/results/BAO_CAO.md
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build
+        run: docker build -t lrva-agent .
+      - name: Mã trong image nạp được
+        run: docker run --rm lrva-agent python -c "import agent.server"
