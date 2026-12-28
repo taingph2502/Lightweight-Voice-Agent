@@ -31,7 +31,7 @@ fast = "qwen3:1.7b"
 quality = "hf.co/unsloth/Qwen3.5-4B-GGUF:Q4_K_M"
 
 [rag]
-folder = "tai_lieu"       # đổi thư mục là đổi lĩnh vực; ví dụ "tai_lieu/thu_vien". Rỗng hoặc không có file: trả lời tự do
+folder = "tai_lieu/lao_dong"  # đổi thư mục là đổi lĩnh vực; ví dụ "tests/tai_lieu_mau". Rỗng hoặc không có file: trả lời tự do
 model_dir = "models/e5-small"
 cache = "data/rag_cache"
 top_k = 3
