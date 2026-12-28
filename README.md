@@ -124,6 +124,8 @@ uv run pytest
 uv run pytest -m integration   # cần model, Ollama và cổng giọng đọc của compose.dev.yaml
 ```
 
+Mỗi lần push lên `main` hoặc mở pull request, GitHub Actions ([ci.yml](.github/workflows/ci.yml)) tự chạy `ruff`, `pytest` kèm model VAD và e5, kiểm tra báo cáo khớp với số liệu JSON, rồi build Docker. Test tích hợp và phép đo độ trễ vẫn chạy trên laptop vì cần Ollama, giọng đọc và GPU.
+
 ## Chạy lại phép đo
 
 Tải khoảng 3,5 GB dữ liệu vào `data/`. Các phép nhận dạng bị ngắt thì chạy lại sẽ làm tiếp; thêm `--limit 20` để chạy thử nhanh.
