@@ -136,7 +136,8 @@ END = re.compile(r"^\s*(?:TM\. CHÍNH PHỦ|VĂN PHÒNG QUỐC HỘI|CHỦ TỊC
 def fetch(path: str, digest: str) -> Path:
     url = path if path.startswith("https://") else CDN + path
     dest = PDFS / f"{digest[:16]}.pdf"
-    if not dest.exists():
+    # Kiểm cả bản đã tải: file bị sửa hay hỏng thì tải lại, để nguon.json luôn đúng với nội dung đã dùng.
+    if not dest.exists() or hashlib.sha256(dest.read_bytes()).hexdigest() != digest:
         PDFS.mkdir(parents=True, exist_ok=True)
         with urllib.request.urlopen(url, timeout=120) as r:
             data = r.read()
@@ -203,23 +204,29 @@ def paragraphs(lines: list[str]) -> list[str]:
 
 
 def linear_formulas(lines: list[str], formulas: list[str]) -> list[str]:
-    """Thay khối công thức nhiều cột (từ sau dòng "...như sau:" tới "Trong đó" hoặc khoản kế) bằng một dòng."""
+    """Thay khối công thức nhiều cột (từ sau dòng "...sau:" tới "Trong đó" hoặc khoản kế) bằng một dòng.
+
+    Công thức thứ n thuộc về khoản n. Câu mở đầu của điều cũng kết thúc bằng "công thức sau:" nên không tính.
+    """
     out: list[str] = []
-    todo, skipping = list(formulas), False
+    placed, clause, skipping = 0, 0, False
     for line in lines:
         text = line.strip()
         if skipping and (text.startswith("Trong đó") or ITEM.match(text)):
             skipping = False
         if skipping:
             continue
+        if m := re.match(r"(\d{1,2})\. ", text):
+            clause = int(m[1])
+        if " x " in text:
+            raise SystemExit(f"còn sót công thức nhiều cột ở khoản {clause}: {text}")
         out.append(line)
-        if todo and re.search(r"(công thức sau|được tính như sau):$", text) and len(out) > 1:
-            if text.startswith("được tính theo") or "Điều" in text:
-                continue
-            out.append("    " + todo.pop(0))
+        if placed < len(formulas) and clause == placed + 1 and re.search(r"(công thức sau|được tính như sau):$", text):
+            out.append("    " + formulas[placed])
+            placed += 1
             skipping = True
-    if todo:
-        raise SystemExit(f"còn {len(todo)} công thức chưa đặt được chỗ")
+    if placed != len(formulas):
+        raise SystemExit(f"còn {len(formulas) - placed} công thức chưa đặt được chỗ")
     return out
 
 
