@@ -1,8 +1,63 @@
 # low-resource-voice-agent
 
-Trợ lý giọng nói tiếng Việt chạy hoàn toàn trên một laptop 4 GB VRAM, trả lời theo tài liệu bạn đưa vào. Dự án portfolio, phi thương mại. Kế hoạch: [docs/PLAN.md](docs/PLAN.md). Số đo: [eval/results/BAO_CAO.md](eval/results/BAO_CAO.md).
+Trợ lý giọng nói tiếng Việt chạy hoàn toàn trên một laptop 4 GB VRAM: nghe, tìm trong tài liệu bạn đưa vào, rồi trả lời bằng giọng nói. Dùng được trên máy tính và điện thoại. Không gửi âm thanh hay câu hỏi lên dịch vụ đám mây nào.
 
-**Tiến độ:** chặng 5 (Docker và điện thoại); đang chờ thử trên điện thoại thật.
+Đây là dự án portfolio, phi thương mại. Trọng tâm là âm thanh và đo kiểm trung thực, gồm cả những thứ không chạy tốt.
+
+![Giao diện: hỏi, trả lời kèm nguồn và thời gian phản hồi](docs/giao-dien.jpg)
+
+## Cách hoạt động
+
+```mermaid
+flowchart LR
+    M[Mic<br>16 kHz] --> V[Silero VAD<br>hết câu chưa?] --> A[VietNote ASR<br>int8, CPU] --> R[e5-small<br>tìm tài liệu, CPU] --> L[Qwen3-1.7B<br>Ollama, GPU] --> S[Tách câu<br>làm sạch] --> T[NghiTTS<br>Wyoming, CPU] --> P[Loa]
+```
+
+- GPU chỉ dành cho LLM, mọi khâu khác chạy CPU, nên vừa trong 4 GB VRAM.
+- Câu đầu được đọc ngay khi LLM viết xong câu đó; các câu sau được chuẩn bị trong lúc đang phát.
+- Mỗi lượt có số riêng. Bấm **Dừng** là hủy cả LLM lẫn giọng đọc, và trình duyệt bỏ mọi âm thanh của lượt cũ.
+- Không đoạn tài liệu nào đủ liên quan thì trợ lý nói không tìm thấy, thay vì để model tự bịa.
+
+## Kết quả đo
+
+Đo trên laptop RTX 3050 Ti 4 GB, Ryzen 7 5800H. Trong ngoặc là khoảng tin cậy 95%. Bảng này do `eval/report.py` ghi; cách đo và các điều cần cẩn thận nằm trong [báo cáo đầy đủ](eval/results/BAO_CAO.md).
+
+<!-- ket-qua: eval/report.py ghi -->
+| Nhận dạng | VietNote int8 (đang dùng) | Zipformer-vi int8 |
+| --- | ---: | ---: |
+| WER, ViMedCSS test | 12,5% (11,9–13,1) | 18,1% (17,4–18,8) |
+| WER, ViMedCSS hard | 18,9% (17,7–20,2) | 22,9% (21,5–24,4) |
+| WER, FLEURS vi | 6,7% (6,1–7,4) | 6,6% (6,0–7,1) |
+| Đúng thuật ngữ tiếng Anh, ViMedCSS test | 71,1% (68,8–73,4) | 25,3% (23,2–27,4) |
+| Đúng thuật ngữ tiếng Anh, ViMedCSS hard | 25,1% (21,9–28,1) | 18,7% (16,0–21,6) |
+
+| Từ lúc ngừng nói tới tiếng đầu tiên | p50 | p95 |
+| --- | ---: | ---: |
+| Nhanh | 1,54 giây | 1,74 giây |
+| Kỹ hơn | 3,17 giây | 3,78 giây |
+
+- Tiếng ồn quán ăn ở SNR 5 dB làm WER đổi +7,1 (+5,7 đến +8,4) điểm %.
+- Ngưỡng im lặng 0,7 giây cắt ngang 3,0% (1,3–5,0) câu ngắn.
+<!-- het-ket-qua -->
+
+VietNote có thể đã được huấn luyện trên ViMedCSS, nên số ở tập `hard` đáng tin hơn tập `test`. Câu hỏi đo độ trễ do TTS đọc, không tính mic, loa và mạng ngoài.
+
+## Đã thử và bỏ
+
+- **Ghép hai model nhận dạng:** không có lợi rõ. Trên 100 câu thử, WER bản ghép bằng đúng bản chỉ dùng VietNote, và khoảng tin cậy của mức chênh chứa 0 ([số liệu](spike/results/asr2.txt)).
+- **`qwen3:4b`:** lộ phần suy nghĩ bằng tiếng Anh dù đã tắt ([ví dụ](spike/results/llm4.txt)).
+- **Tự nén int8 per-tensor:** model bỏ dở câu giữa chừng. Nén per-channel thì ổn.
+- **Đo thời gian chờ bằng chính VAD:** ra số đẹp nhưng sai, vì VAD tự báo điểm hết câu. Báo cáo dùng năng lượng âm thanh làm mốc độc lập.
+
+## Giới hạn
+
+- Từ tiếng Anh hay bị nghe sai, nhất là tên kỹ thuật. Trong lúc thử, "wifi" từng thành "ngoài phi", "docker" từng thành "dgcl".
+- Chưa đo độ chính xác trên người dùng thật; mọi số nhận dạng đến từ bộ dữ liệu có sẵn, chủ yếu là lời giảng y tế và câu đọc.
+- Không ngắt lời được bằng giọng nói: trợ lý không nghe trong lúc đang nghĩ hoặc nói.
+- Nghỉ giữa câu lâu hơn ngưỡng im lặng thì câu bị cắt ngang.
+- Máy đang chạy việc nặng thì trợ lý có thể khựng vài giây.
+- Chế độ "Kỹ hơn" dùng model 4B, chỉ nằm một phần trên GPU nên chậm hơn nhiều.
+- Mỗi kết nối là một cuộc trò chuyện riêng, mất kết nối là quên các câu trước.
 
 ## Chuẩn bị
 
@@ -22,7 +77,7 @@ docker compose up -d --build
 
 Mở http://localhost:8000. `/health` cho biết phần nào chưa sẵn sàng. Dừng bằng `docker compose down`.
 
-Trợ lý không nghe trong lúc đang nghĩ hoặc đang nói; bấm **Dừng** để ngắt. Lượt bị dừng không được đưa vào lịch sử trò chuyện. Mỗi lượt được ghi thời gian từng khâu vào `logs/timing.jsonl` (trong container là volume `agent-logs`), không kèm nội dung hay âm thanh.
+Lượt bị dừng không được đưa vào lịch sử trò chuyện. Mỗi lượt được ghi thời gian từng khâu vào `logs/timing.jsonl` (trong container là volume `agent-logs`), không kèm nội dung hay âm thanh.
 
 Cổng 8000 đang bận thì đặt `AGENT_PORT=8001` trong file `.env`.
 
@@ -47,6 +102,8 @@ Trình duyệt chỉ cho dùng mic trên HTTPS, nên điện thoại đi qua [Ta
    ```
 
 5. Mở địa chỉ `https://…` trên điện thoại. Tắt chia sẻ bằng `tailscale serve reset`.
+
+Điện thoại báo `DNS_PROBE_FINISHED_NXDOMAIN` thường là do Tailscale trên điện thoại đã tắt. Trên Xiaomi, nút dọn ứng dụng gần đây tắt luôn Tailscale: hãy khóa ứng dụng ở màn hình đó, bật Tự khởi động và để pin ở mức Không hạn chế.
 
 Bật HTTPS Certificates sẽ đưa tên máy và tên mạng tailnet vào nhật ký chứng chỉ công khai; nội dung vẫn chỉ đi trong mạng Tailscale của bạn.
 
@@ -86,3 +143,9 @@ uv run python -m eval.report
 
 - Trình duyệt gửi: PCM16 16 kHz một kênh (nhị phân) và JSON `start`, `mic_off`, `stop`, `text`, `mode`, `played`.
 - Máy chủ gửi JSON `state`, `speech`, `transcript`, `token`, `sources`, `audio_end`, `stopped`, `timing`, `error`; và âm thanh nhị phân gồm 8 byte đầu (`turn_id`, tần số lấy mẫu, uint32 little-endian) rồi tới PCM16.
+
+## Tài liệu khác
+
+- [docs/PLAN.md](docs/PLAN.md): kế hoạch và các quyết định ban đầu.
+- [LICENSES.md](LICENSES.md): giấy phép của model, dữ liệu và phần mềm.
+- `spike/`: bản thử trước khi viết chính thức.
