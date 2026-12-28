@@ -129,7 +129,18 @@ Các lần thử trên dùng bộ câu hỏi đầu (85 câu một bước, 25 c
 | Tính toán | 509 | 15 kiểu quy chế công ty hư cấu, số bốc ngẫu nhiên, đáp án do code tính |
 | Phải từ chối | 443 (26%) | Câu như trên nhưng đoạn chứa đáp án bị lấy đi, và 110 câu ngoài phạm vi |
 
-Câu hỏi và câu trả lời do Claude soạn, chưa có người duyệt. Test kiểm tra câu trích có thật trong điều luật, con số trong đáp án có trong đoạn nguồn, phép tính đúng và nguồn không trùng điều dành để đo. Phần còn lại mới được đọc theo mẫu ngẫu nhiên. Chưa huấn luyện model nào bằng dữ liệu này.
+Câu hỏi và câu trả lời do Claude soạn, chưa có người duyệt. Test kiểm tra câu trích có thật trong điều luật, con số trong đáp án có trong đoạn nguồn, phép tính đúng và nguồn không trùng điều dành để đo. Phần còn lại mới được đọc theo mẫu ngẫu nhiên.
+
+**Lần huấn luyện 1:** LoRA r=16 trên Qwen3-1.7B, Colab T4, hai vòng; vòng 1 tốt hơn (sai số trên 102 mẫu kiểm tra 0,243, vòng 2 là 0,274). Đo bằng bộ 300 câu, cùng laptop, cùng Q4_K_M:
+
+| | Gốc | Sau huấn luyện |
+|---|---|---|
+| Câu một bước trả lời đúng | 80,6% | 78,2% |
+| Từ chối đúng câu ngoài phạm vi | 80,0% | 100% |
+| Từ chối nhầm câu có đáp án | 1,8% | 14,1% |
+| Câu nhiều bước đúng | 15,0% | 28,8% (khoảng tin cậy 20,0–38,8%) |
+
+Chưa thay model: hết bịa với câu ngoài phạm vi nhưng từ chối nhầm nhiều hơn hẳn. Trong 24 câu một bước bị từ chối nhầm, 15 câu đã có đúng điều luật trong prompt. Nguyên nhân khả dĩ, chưa kiểm chứng: 26% mẫu từ chối là quá nhiều.
 
 ## Rủi ro
 
