@@ -14,9 +14,12 @@ from tokenizers import Padding, Tokenizer, Truncation
 log = logging.getLogger("lrva")
 
 MAX_WORDS = 200
-VERSION = "2"  # tăng khi đổi cách cắt đoạn hoặc model, để cache cũ bị bỏ
-# Hết câu hoặc xuống dòng, nhưng không tách số khoản ("1.", "3a.") khỏi nội dung của nó.
-_BREAK = re.compile(r"(?<=[.!?])(?<!\d\.)(?<!\d[a-z]\.)\s+|\n+")
+LEAD_MAX = 80  # từ; câu dẫn dài hơn thì chỉ lặp lại phần đầu
+VERSION = "3"  # tăng khi đổi cách cắt đoạn hoặc model, để cache cũ bị bỏ
+# Hết câu, nhưng không tách số khoản ("1.", "3a.") khỏi nội dung của nó.
+_SENTENCE = re.compile(r"(?<=[.!?])(?<!\d\.)(?<!\d[a-z]\.)\s+")
+# Các bậc của văn bản luật, từ lớn tới nhỏ: khoản "1.", điểm "a)" hoặc gạch đầu dòng, rồi điểm con "a1)".
+_LEVELS = tuple(map(re.compile, (r"\d{1,2}[a-z]?\. ", r"(?:[a-zđ]\)|[-*+]) ", r"[a-zđ]\d\) ")))
 _HEADING = re.compile(r"^(#{1,6})\s+(.*)$")
 # Câu nối tiếp thường ngắn và mở đầu, hoặc có đại từ, trỏ về câu trước.
 _FOLLOW_UP = re.compile(r"^(thế|vậy|còn|rồi|nếu vậy|thì sao)\b|\b(nó|cái đó|cái này|chỗ đó|ở đó|cái nào)\b", re.I)
@@ -34,23 +37,68 @@ class Passage:
         return f"{self.heading}: {self.text}" if self.heading else self.text
 
 
+def _size(lines: Sequence[str]) -> int:
+    return sum(len(x.split()) for x in lines)
+
+
+def _lead(head: list[str]) -> str:
+    """Câu dẫn của một danh sách, như "2. Lao động nam được nghỉ như sau:". Câu đã trọn vẹn thì không phải câu dẫn."""
+    if not head or head[-1][-1] in ".;":
+        return ""
+    last = _SENTENCE.split(head[0])[-1]
+    whole = next((x for x in ("\n".join(head), head[0], last) if len(x.split()) <= LEAD_MAX), None)
+    return whole or " ".join(last.split()[:LEAD_MAX]) + " …"
+
+
+def _pack(units: list[str], room: int, sep: str) -> list[str]:
+    """Gom các mẩu liền nhau vào từng đoạn tối đa `room` từ. Một mẩu quá dài đứng riêng."""
+    out: list[list[str]] = []
+    for unit in units:
+        if out and _size([*out[-1], unit]) <= room:
+            out[-1].append(unit)
+        else:
+            out.append([unit])
+    return [sep.join(x) for x in out]
+
+
+def _cut(lines: list[str], room: int, levels: Sequence[re.Pattern] = _LEVELS) -> list[str]:
+    """Cắt ở bậc lớn nhất có thể; phần nằm trong danh sách thì được lặp lại câu dẫn để tự đủ nghĩa."""
+    if _size(lines) <= room:
+        return ["\n".join(lines)]
+    if not levels:
+        return [y for x in _pack(lines, room, "\n") for y in _pack(_SENTENCE.split(x), room, " ")]
+    starts = [i for i, x in enumerate(lines) if levels[0].match(x)]
+    if not starts:
+        return _cut(lines, room, levels[1:])
+    head = lines[: starts[0]]
+    groups = [lines[i:j] for i, j in zip(starts, [*starts[1:], len(lines)], strict=True)]
+    lead = _lead(head)
+    if room - len(lead.split()) < MAX_WORDS // 4:  # nhiều bậc lồng nhau, không còn chỗ cho nội dung
+        lead = ""
+    out: list[str] = []
+    if head and lead != "\n".join(head):
+        out += _cut(head, room, levels[1:])
+    inner = room - len(lead.split())
+    units: list[str] = []
+    for group in groups:
+        if _size(group) <= inner:
+            units.append("\n".join(group))
+            continue
+        out += [f"{lead}\n{x}".strip() for x in [*_pack(units, inner, "\n"), *_cut(group, inner, levels[1:])]]
+        units = []
+    return out + [f"{lead}\n{x}".strip() for x in _pack(units, inner, "\n")]
+
+
 def split_document(file: str, text: str) -> list[Passage]:
-    """Cắt theo tiêu đề; mục dài hơn MAX_WORDS thì cắt tiếp ở ranh giới dòng hoặc câu."""
+    """Cắt theo tiêu đề. Mục dài hơn MAX_WORDS thì cắt tiếp theo khoản, rồi điểm, rồi câu."""
     passages: list[Passage] = []
     path: list[tuple[int, str]] = []
     body: list[str] = []
 
     def close() -> None:
-        heading = " - ".join(t for _, t in path)
-        words: list[str] = []
-        for piece in _BREAK.split("\n".join(body)):
-            new = piece.split()
-            if words and len(words) + len(new) > MAX_WORDS:
-                passages.append(Passage(file, heading, " ".join(words)))
-                words = []
-            words += new
-        if words:
-            passages.append(Passage(file, heading, " ".join(words)))
+        if body:
+            heading = " - ".join(t for _, t in path)
+            passages.extend(Passage(file, heading, x) for x in _cut(body, MAX_WORDS))
         body.clear()
 
     for line in text.splitlines():
@@ -60,8 +108,8 @@ def split_document(file: str, text: str) -> list[Passage]:
             while path and path[-1][0] >= level:
                 path.pop()
             path.append((level, m[2].strip()))
-        else:
-            body.append(line)
+        elif words := line.split():
+            body.append(" ".join(words))
     close()
     return passages
 
