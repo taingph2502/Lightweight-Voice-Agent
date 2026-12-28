@@ -39,8 +39,8 @@ flowchart LR
 
 | Trả lời theo quy định lao động | Đúng | Từ chối đúng câu ngoài phạm vi | Đúng câu nhiều bước |
 | --- | ---: | ---: | ---: |
-| Nhanh | 78,8% (70,6–87,1) | 80,0% (64,0–96,0) | 20,0% (5,0–40,0) |
-| Kỹ hơn | 91,8% (85,9–96,5) | 92,0% (80,0–100,0) | 50,0% (30,0–70,0) |
+| Nhanh | 80,6% (74,7–86,5) | 80,0% (68,0–90,0) | 15,0% (7,5–22,5) |
+| Kỹ hơn | 92,4% (88,2–95,9) | 94,0% (86,0–100,0) | 41,2% (30,0–52,5) |
 
 - Tiếng ồn quán ăn ở SNR 5 dB làm WER đổi +7,1 (+5,7 đến +8,4) điểm %.
 - Ngưỡng im lặng 0,7 giây cắt ngang 3,0% (1,3–5,0) câu ngắn.
@@ -54,7 +54,7 @@ VietNote có thể đã được huấn luyện trên ViMedCSS, nên số ở t�
 - **`qwen3:4b`:** lộ phần suy nghĩ bằng tiếng Anh dù đã tắt ([ví dụ](spike/results/llm4.txt)).
 - **Tự nén int8 per-tensor:** model bỏ dở câu giữa chừng. Nén per-channel thì ổn.
 - **Agent tự gọi công cụ tra cứu và máy tính (model 4B):** đúng 11/20 câu nhiều bước, không khá hơn khi không có công cụ (10–13/20 qua ba lần chạy). Mỗi lần gọi công cụ thêm khoảng 2 giây, và câu đơn giản lại hay bị sai. Lỗi nằm ở chỗ hiểu quy định, không phải ở phép tính.
-- **Tự viết lại câu hỏi và tra lại khi không tìm thấy (model 4B):** không cứu được câu nào trong 85 câu có đáp án, còn câu ngoài phạm vi có lúc phải chờ tới 15 giây.
+- **Tự viết lại câu hỏi và tra lại khi không tìm thấy (model 4B):** không cứu được câu nào trong 85 câu có đáp án của bộ câu hỏi lúc đó, còn câu ngoài phạm vi có lúc phải chờ tới 15 giây.
 - **Smart Turn v3 để đoán người dùng đã nói xong:** với tiếng Việt, model chấm "đã xong" cho 70–75% chỗ nghỉ giữa câu và chỉ 13 trên 20 câu hỏi đã trọn vẹn. Cùng thời gian chờ, nó cắt ngang gần như bằng VAD. Thay bằng cách soạn trước câu trả lời.
 - **Hotword lấy từ tài liệu:** 100 cụm từ hay gặp trong tên điều luật không làm giảm lỗi nghe trên 260 câu hỏi do TTS đọc. Lỗi còn lại chủ yếu là mất số và nhầm từ thông thường, không phải thuật ngữ.
 - **BM25 trộn với embedding, và reranker:** BM25 không giúp ổn định. Reranker tốt nhất thêm khoảng 1,4 giây mỗi câu trên CPU, trong khi đổi embedding từ e5-small sang bge-m3 cho mức cải thiện tương đương mà chỉ mất khoảng 20 ms.

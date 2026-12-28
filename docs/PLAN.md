@@ -118,6 +118,8 @@ Mỗi ý được thử nhanh trước, chỉ giữ khi số liệu tốt lên. 
 | Smart Turn v3 | Chấm "đã xong" cho 70–75% chỗ nghỉ giữa câu | Bỏ |
 | Soạn trước câu trả lời từ 0,3 giây im lặng | Biết câu hỏi sớm hơn khoảng 0,38 giây; WER so với câu chuẩn không kém đi | Giữ |
 
+Các lần thử trên dùng bộ câu hỏi đầu (85 câu một bước, 25 câu ngoài phạm vi, 20 câu nhiều bước). Sau đó bộ được mở rộng lên 170, 50 và 80 câu để chuẩn bị fine-tune, nên số trong báo cáo không so trực tiếp được với bảng này. Điều luật có trong trường `muc` của hai file câu hỏi được giữ riêng để đo, không dùng làm dữ liệu huấn luyện; các điều nhắc lại cùng nội dung ở văn bản khác cũng phải loại ra.
+
 ## Rủi ro
 
 | Rủi ro | Cách xử lý |
