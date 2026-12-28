@@ -22,7 +22,7 @@ SPIKE = ROOT / "spike" / "models"
 VIETNOTE = "Kaisye/VietNote-Zipformer-78M-Streaming/resolve/250d1d7194f0f19daf9897ee9229a6f0d83f4bad/offline"
 ZIPFORMER = ("csukuangfj2/sherpa-onnx-zipformer-vi-30M-int8-2026-02-09"
              "/resolve/83e140db6d23fbb8480fd5fb868f74ab80e7092c")
-E5 = "intfloat/multilingual-e5-small/resolve/614241f622f53c4eeff9890bdc4f31cfecc418b3"
+BGE_M3 = "Xenova/bge-m3/resolve/4de13258303883538bd53b696b452bf8099f0858"
 SILERO = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx"
 VIETNOTE_TOKENS = "ddcb57e85bea2adaf7ffddaf3398ac3046eff16a44ca5b5f3d291f1558638e80"
 
@@ -59,11 +59,11 @@ GROUPS: dict[str, list[tuple[str, str, str]]] = {
         ("zipformer-vi/tokens.txt", f"{ZIPFORMER}/tokens.txt",
          "ca8171f8bbd516c050b627582f2125c8f5f1f6ed967ab41b0fa9aae2cf61b492"),
     ],
-    "e5": [
-        ("e5-small/model.onnx", f"{E5}/onnx/model.onnx",
-         "ca456c06b3a9505ddfd9131408916dd79290368331e7d76bb621f1cba6bc8665"),
-        ("e5-small/tokenizer.json", f"{E5}/tokenizer.json",
-         "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39"),
+    "bge-m3": [
+        ("bge-m3/model.onnx", f"{BGE_M3}/onnx/sentence_transformers_int8.onnx",
+         "e5b42096865cef734247dd8c7a44e35d305b70ba0c3736758065e1cad50f6453"),
+        ("bge-m3/tokenizer.json", f"{BGE_M3}/tokenizer.json",
+         "6710678b12670bc442b99edc952c4d996ae309a7020c1fa0096dd245c2faf790"),
     ],
 }
 

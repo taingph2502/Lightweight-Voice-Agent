@@ -9,7 +9,7 @@ from fakes import FakeLlm, FakeRag, FakeTts
 from agent.config import load_config
 from agent.rag import Passage
 from agent.session import AUDIO_HEADER, Session
-from agent.vad import SpeechEnd, SpeechStart
+from agent.vad import SpeechEnd, SpeechPause, SpeechResume, SpeechStart
 
 
 class FakeVad:
@@ -219,3 +219,72 @@ def test_mic_without_model_and_bad_messages(tmp_path):
         assert len(c.of("error")) == 2
 
     asyncio.run(main())
+
+
+class ScriptedVad(FakeVad):
+    """Mỗi khung âm thanh ứng với một sự kiện định trước."""
+
+    def __init__(self, *events):
+        self.events = list(events)
+
+    def feed(self, pcm):
+        return [self.events.pop(0)]
+
+
+def draft_client(tmp_path, *events, **parts):
+    engine = FakeEngine(tmp_path, asr=FakeAsr(), rag=FakeRag([(0.9, Passage("a.md", "A", "x"))]), **parts)
+    engine.vad = ScriptedVad(*events)
+    return Client(engine), engine
+
+
+FRAME = np.ones(512, "<i2").tobytes()
+PCM = np.ones(16000, np.float32)
+
+
+def test_answer_drafted_during_pause_is_used(tmp_path):
+    client, engine = draft_client(tmp_path, SpeechPause(PCM), SpeechEnd(PCM))
+
+    async def main():
+        await client.session.on_message({"type": "start"})
+        await client.session.on_audio(FRAME)
+        await client.until(lambda: engine.llm.closed == 1)  # đã sinh xong chữ trong lúc chờ
+        assert client.states() == ["listening"]  # nhưng chưa lộ gì ra ngoài
+        assert engine.tts.said == []
+        await client.session.on_audio(FRAME)
+        await client.until(lambda: client.states()[-1] == "listening" and len(client.states()) > 1)
+
+    asyncio.run(main())
+    assert len(engine.llm.calls) == 1
+    assert engine.tts.said == ["Câu một.", "Câu hai.", "Câu ba."]
+    assert [m["items"] for m in client.log if m["type"] == "sources"] == [[{"file": "a.md", "heading": "A"}]]
+
+
+def test_speaking_again_drops_the_draft(tmp_path):
+    client, engine = draft_client(tmp_path, SpeechPause(PCM), SpeechResume(), SpeechEnd(PCM), llm=FakeLlm(delay=0.02))
+
+    async def main():
+        await client.session.on_message({"type": "start"})
+        await client.session.on_audio(FRAME)
+        await client.until(lambda: engine.llm.calls)
+        await client.session.on_audio(FRAME)
+        assert engine.llm.closed == 1  # bản nháp đã bị hủy hẳn
+        assert client.states() == ["listening"]
+        await client.session.on_audio(FRAME)
+        await client.until(lambda: client.states()[-1] == "listening" and len(client.states()) > 1)
+
+    asyncio.run(main())
+    assert len(engine.llm.calls) == 2
+    assert engine.tts.said == ["Câu một.", "Câu hai.", "Câu ba."]
+
+
+def test_failed_draft_is_reported_once(tmp_path):
+    client, engine = draft_client(tmp_path, SpeechPause(PCM), SpeechEnd(PCM), llm=FakeLlm(fail=True))
+
+    async def main():
+        await client.session.on_message({"type": "start"})
+        await client.session.on_audio(FRAME)
+        await client.session.on_audio(FRAME)
+        await client.until(lambda: client.states()[-1] == "listening" and len(client.states()) > 1)
+
+    asyncio.run(main())
+    assert [m["message"] for m in client.log if m["type"] == "error"] == ["hỏng giữa chừng"]

@@ -1,0 +1,25 @@
+{
+ "ghi_chu": "Do AI soạn, chưa có người duyệt. Câu cần áp dụng quy định vào số liệu của người hỏi. Cách chấm giống cau_hoi_lao_dong.json.",
+ "cau_hoi": [
+  {"hoi": "Lương tôi mười triệu, làm sáu năm chưa đóng bảo hiểm thất nghiệp thì trợ cấp thôi việc được bao nhiêu?", "dap_an": [["30 triệu", "30.000.000"]]},
+  {"hoi": "Lương chính thức mười hai triệu thì thử việc được trả ít nhất bao nhiêu?", "dap_an": [["10,2 triệu", "10.200.000", "10 triệu 200"]]},
+  {"hoi": "Lương giờ của tôi là 50 nghìn, làm thêm bốn tiếng ngày chủ nhật thì được bao nhiêu tiền?", "dap_an": [["400 nghìn", "400.000"]]},
+  {"hoi": "Lương giờ 50 nghìn, đi làm tám tiếng ngày lễ thì tiền làm thêm là bao nhiêu?", "dap_an": [["1,2 triệu", "1.200.000", "1 triệu 200"]]},
+  {"hoi": "Tôi làm công việc bình thường ở công ty đã mười năm thì mỗi năm được bao nhiêu ngày phép?", "dap_an": [["14"]]},
+  {"hoi": "Lương đóng bảo hiểm mười triệu thì trợ cấp thất nghiệp mỗi tháng được bao nhiêu tiền?", "dap_an": [["6 triệu", "6.000.000"]]},
+  {"hoi": "Tôi đóng bảo hiểm thất nghiệp 72 tháng thì được hưởng trợ cấp mấy tháng?", "dap_an": [["6 tháng"]]},
+  {"hoi": "Nữ đóng bảo hiểm xã hội hai mươi năm thì lương hưu bằng bao nhiêu phần trăm?", "dap_an": [["55"]]},
+  {"hoi": "Nam đóng bảo hiểm xã hội hai mươi lăm năm thì lương hưu bằng bao nhiêu phần trăm?", "dap_an": [["55"]]},
+  {"hoi": "Tôi sinh đôi thì được nghỉ thai sản mấy tháng?", "dap_an": [["7 tháng"]]},
+  {"hoi": "Công ty cắt giảm nhân sự, tôi làm tám năm chưa đóng bảo hiểm thất nghiệp, lương mười lăm triệu thì trợ cấp mất việc là bao nhiêu?", "dap_an": [["120 triệu", "120.000.000"]]},
+  {"hoi": "Lương hai mươi triệu mà bị tạm đình chỉ công việc nửa tháng thì được ứng trước bao nhiêu phần trăm?", "dap_an": [["50"]]},
+  {"hoi": "Tôi mới làm được sáu tháng thì có mấy ngày phép?", "dap_an": [["6 ngày", "6"]]},
+  {"hoi": "Lương mười triệu thì mỗi tháng tôi phải đóng bao nhiêu tiền vào quỹ hưu trí?", "dap_an": [["800 nghìn", "800.000"]]},
+  {"hoi": "Lương đóng bảo hiểm chín triệu, nghỉ ốm trọn một tháng thì được trợ cấp bao nhiêu?", "dap_an": [["6,75 triệu", "6.750.000", "6 triệu 750"]]},
+  {"hoi": "Lương thực trả tám triệu thì mỗi tháng công ty được khấu trừ tối đa bao nhiêu tiền?", "dap_an": [["2,4 triệu", "2.400.000", "2 triệu 400"]]},
+  {"hoi": "Làm bốn tiếng một ngày ở vùng một thì lương tối thiểu mỗi ngày là bao nhiêu?", "dap_an": [["109.600", "109,6 nghìn"]]},
+  {"hoi": "Nghỉ hưu sớm ba năm thì lương hưu bị giảm bao nhiêu phần trăm?", "dap_an": [["6%", "6 phần trăm"]]},
+  {"hoi": "Lương giờ 60 nghìn, làm ca đêm tám tiếng ngày thường thì được bao nhiêu tiền?", "dap_an": [["624 nghìn", "624.000"]]},
+  {"hoi": "Con hai tuổi của tôi ốm và con năm tuổi cũng ốm thì cả năm tôi được nghỉ tối đa bao nhiêu ngày để chăm hai con?", "dap_an": [["35"]]}
+ ]
+}

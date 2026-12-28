@@ -122,7 +122,8 @@ async def measure(args: argparse.Namespace, port: int) -> dict:
     cases = json.loads((ROOT / "tests/cau_hoi_tai_lieu.json").read_text(encoding="utf-8"))["cau_hoi"]
     questions = [await spoken(tts, i, c["hoi"]) for i, c in enumerate(cases)][: args.limit]
     llm = Llm(cfg.llm.url, cfg.llm.modes)
-    out: dict = {"min_silence_ms": round(cfg.vad.min_silence * 1000), "modes": {}}
+    out: dict = {"min_silence_ms": round(cfg.vad.min_silence * 1000),
+                 "early_silence_ms": round(cfg.vad.early_silence * 1000), "modes": {}}
     async with asyncio.timeout(90), httpx.AsyncClient(base_url=f"http://127.0.0.1:{port}", trust_env=False) as http:
         while True:
             try:
