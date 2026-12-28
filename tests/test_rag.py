@@ -113,3 +113,18 @@ def test_search_threshold_cache_and_follow_up(tmp_path):
 
 def test_empty_folder(tmp_path):
     assert Rag(tmp_path, CountingEmbedder(), tmp_path / "c", 3, 0.8).search("gì đó") == []
+
+
+def test_lead_keeps_the_condition_next_to_the_list():
+    special = "Riêng trường hợp phải phẫu thuật thì được nghỉ như sau:"
+    text = f"## Điều 53\n2. Quy định chung {words(75)}.\n{special}\na) {words(120)};\nb) {words(120)}."
+    parts = [p.text for p in split_document("a.md", text)]
+    points = [p for p in parts if "\na) " in p or "\nb) " in p]
+    assert [p.splitlines()[0] for p in points] == [special] * 2
+
+
+def test_sentence_ending_in_a_number_is_still_a_boundary():
+    parts = [p.text for p in split_document("a.md", "Máy in hỏng thì gọi số 204. " * 60)]
+    assert all(len(p.split()) <= MAX_WORDS for p in parts)
+    numbered = [p.text for p in split_document("a.md", f"## A\n1. {words(150)}. {words(150)}.")]
+    assert numbered[0].startswith("1. từ")
