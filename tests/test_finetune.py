@@ -18,6 +18,7 @@ from finetune.build import (
     places,
     sample,
     source_of,
+    thin_refusals,
 )
 from finetune.tinh_toan import KINDS, money, number, words
 
@@ -93,3 +94,9 @@ def test_places():
                              "- Vùng III, gồm xã Ê Đê.\n- Vùng IV, gồm các xã, phường còn lại.")
     assert places(p) == [("phường A Mai", "II"), ("phường Bến Tre", "II"), ("xã Cù Lao", "II"), ("xã Đa Kai", "II"),
                          ("xã Ê Đê", "III")]
+
+
+def test_refusals_are_thinned_to_the_share():
+    rows = [sample("x", str(i), [], NOT_FOUND if i % 2 else "Có.") for i in range(180)]
+    kept = [r["messages"][-1]["content"] for r in thin_refusals(rows, 0.1)]
+    assert (kept.count("Có."), kept.count(NOT_FOUND)) == (90, 10)

@@ -120,27 +120,27 @@ Mỗi ý được thử nhanh trước, chỉ giữ khi số liệu tốt lên. 
 
 Các lần thử trên dùng bộ câu hỏi đầu (85 câu một bước, 25 câu ngoài phạm vi, 20 câu nhiều bước). Sau đó bộ được mở rộng lên 170, 50 và 80 câu để chuẩn bị fine-tune, nên số trong báo cáo không so trực tiếp được với bảng này. Điều luật có trong trường `muc` của hai file câu hỏi được giữ riêng để đo, không dùng làm dữ liệu huấn luyện; các điều nhắc lại cùng nội dung ở văn bản khác cũng phải loại ra.
 
-**Dữ liệu fine-tune cho bản 1,7B:** `uv run python -m finetune.build` ghi 1.710 mẫu hội thoại vào `data/finetune/`, prompt giống hệt lúc chạy thật.
+**Dữ liệu fine-tune cho bản 1,7B:** `uv run python -m finetune.build` ghi 1.408 mẫu hội thoại vào `data/finetune/`, prompt giống hệt lúc chạy thật.
 
 | Loại | Số mẫu | Nguồn |
 |---|---|---|
 | Hỏi điều luật | 538 | 272 câu soạn từ các điều không dùng để đo, mỗi câu tối đa hai bản: viết đủ dấu câu và kiểu nhận dạng giọng nói |
 | Vùng lương | 220 | Sinh từ phụ lục Nghị định 399, trừ các tỉnh có trong bộ đánh giá |
 | Tính toán | 509 | 15 kiểu quy chế công ty hư cấu, số bốc ngẫu nhiên, đáp án do code tính |
-| Phải từ chối | 443 (26%) | Câu như trên nhưng đoạn chứa đáp án bị lấy đi, và 110 câu ngoài phạm vi |
+| Phải từ chối | 141 (10%) | Câu như trên nhưng đoạn chứa đáp án bị lấy đi, và câu ngoài phạm vi; lấy ngẫu nhiên từ hơn 440 mẫu |
 
 Câu hỏi và câu trả lời do Claude soạn, chưa có người duyệt. Test kiểm tra câu trích có thật trong điều luật, con số trong đáp án có trong đoạn nguồn, phép tính đúng và nguồn không trùng điều dành để đo. Phần còn lại mới được đọc theo mẫu ngẫu nhiên.
 
-**Lần huấn luyện 1:** LoRA r=16 trên Qwen3-1.7B, Colab T4, hai vòng; vòng 1 tốt hơn (sai số trên 102 mẫu kiểm tra 0,243, vòng 2 là 0,274). Đo bằng bộ 300 câu, cùng laptop, cùng Q4_K_M:
+**Hai lần huấn luyện:** LoRA r=16 trên Qwen3-1.7B, Colab T4. Lần 1 dùng 1.710 mẫu (26% từ chối), giữ bản sau vòng 1 trong hai vòng. Lần 2 dùng 1.408 mẫu (10% từ chối), một vòng. Đo bằng bộ 300 câu, cùng laptop, cùng Q4_K_M; trong ngoặc là khoảng tin cậy 95%:
 
-| | Gốc | Sau huấn luyện |
-|---|---|---|
-| Câu một bước trả lời đúng | 80,6% | 78,2% |
-| Từ chối đúng câu ngoài phạm vi | 80,0% | 100% |
-| Từ chối nhầm câu có đáp án | 1,8% | 14,1% |
-| Câu nhiều bước đúng | 15,0% | 28,8% (khoảng tin cậy 20,0–38,8%) |
+| | Gốc | Lần 1 | Lần 2 |
+|---|---|---|---|
+| Câu một bước trả lời đúng | 80,6% | 78,2% (72,4–84,1) | 75,9% (69,4–82,4) |
+| Từ chối đúng câu ngoài phạm vi | 80,0% | 100% | 98,0% (94,0–100) |
+| Từ chối nhầm câu có đáp án | 1,8% | 14,1% (8,8–19,4) | 18,2% (12,4–24,1) |
+| Câu nhiều bước đúng | 15,0% | 28,8% (20,0–38,8) | 33,8% (23,8–43,8) |
 
-Chưa thay model: hết bịa với câu ngoài phạm vi nhưng từ chối nhầm nhiều hơn hẳn. Trong 24 câu một bước bị từ chối nhầm, 15 câu đã có đúng điều luật trong prompt. Nguyên nhân khả dĩ, chưa kiểm chứng: 26% mẫu từ chối là quá nhiều.
+Quyết định: giữ `qwen3:1.7b` gốc. Tính toán tốt hơn và gần như hết bịa với câu ngoài phạm vi, nhưng từ chối nhầm quá nhiều; 23 trong 31 câu bị từ chối nhầm ở lần 2 đã có đúng điều luật trong prompt. Giảm tỉ lệ mẫu từ chối không chữa được. Khả năng còn lại, chưa thử: mẫu "gần đúng nhưng thiếu đáp án" quá giống tình huống thật nên dạy model nghi ngờ cả đoạn đúng. Không chỉnh tiếp theo bộ 300 câu để điểm không bị đẹp giả; muốn thử nữa thì cần một bộ câu hỏi riêng để chọn cách làm.
 
 ## Rủi ro
 
