@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from agent.config import load_config
-from agent.vad import RATE, SpeechEnd, SpeechStart, Vad
+from agent.vad import RATE, SpeechEnd, SpeechPause, SpeechResume, SpeechStart, Vad
 
 MODEL = load_config().vad.model
 pytestmark = pytest.mark.skipif(not MODEL.exists(), reason="chưa tải silero_vad.onnx")
@@ -62,6 +62,16 @@ def test_silence_and_steady_noise_are_ignored(level):
     # Chỉ xét ồn đều. Ồn bật lên đột ngột sau im lặng tuyệt đối vẫn có thể bị Silero coi là tiếng nói.
     noise = np.random.default_rng(0).normal(0, level, RATE * 5).astype(np.float32)
     assert feed(Vad(MODEL), noise, 512) == []
+
+
+def test_short_pause_is_reported_early_and_withdrawn():
+    s = vowel(1.0)
+    audio = np.concatenate([silence(1), s, silence(0.5), s, silence(1.5)])
+    events = feed(Vad(MODEL, min_silence=0.7, early_silence=0.3), audio, 512)
+    assert [type(e) for e in events] == [SpeechStart, SpeechPause, SpeechResume, SpeechPause, SpeechEnd]
+    draft, final = events[3].audio, events[4].audio
+    assert np.array_equal(final[: len(draft)], draft)  # cùng một câu, chỉ khác phần im lặng ở cuối
+    assert np.abs(final[len(draft):]).max() < 1e-3
 
 
 def test_reset_drops_half_an_utterance():

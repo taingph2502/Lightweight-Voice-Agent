@@ -102,6 +102,22 @@ Dữ liệu tải vào `data/` (bỏ qua bởi git): ViMedCSS `test` 1.614 + `ha
 - README: ảnh màn hình, sơ đồ, bảng kết quả, mục "Đã thử và bỏ" (Dual ASR, `qwen3:4b`), giới hạn, cách chạy lại phép đo.
 - `LICENSES.md`: VietNote CC BY-NC-SA 4.0 (kèm câu ghi nguồn họ yêu cầu), Zipformer-vi CC BY-NC-ND 4.0 (không phát hành bản đã sửa), dataset, giọng NghiTTS. Không commit model, dataset hay bản nén.
 
+### Chặng 7: Quy định lao động và chất lượng trả lời (28/12/2026)
+
+Mỗi ý được thử nhanh trước, chỉ giữ khi số liệu tốt lên. Số cuối cùng nằm trong báo cáo; số dưới đây là của các lần thử.
+
+| Ý tưởng | Kết quả thử | Quyết định |
+|---|---|---|
+| Cắt đoạn theo khoản, điểm, lặp lại câu dẫn | Hết lỗi trả lời sai số ngày nghỉ do mất câu dẫn | Giữ |
+| bge-m3 thay e5-small | Điều đúng có trong ba đoạn đầu: 85,5% lên 91,8% | Giữ |
+| Đặt đoạn khớp nhất sát câu hỏi | Bản 1,7B đúng 66% lên 79% | Giữ |
+| Trộn BM25; reranker mMiniLM, gte | BM25 không ổn định; reranker tốt nhất thêm khoảng 1,4 giây | Bỏ |
+| Agent 4B có công cụ tra cứu và máy tính | Câu nhiều bước 11/20, không công cụ 10–13/20; câu đơn giản kém đi | Bỏ |
+| Viết lại câu hỏi và tra lại khi không tìm thấy | Không cứu được câu nào; câu ngoài phạm vi có lúc chờ tới 15 giây | Bỏ |
+| Hotword từ tên điều luật | WER trên 260 câu hỏi do TTS đọc không đổi | Bỏ |
+| Smart Turn v3 | Chấm "đã xong" cho 70–75% chỗ nghỉ giữa câu | Bỏ |
+| Soạn trước câu trả lời từ 0,3 giây im lặng | Biết câu hỏi sớm hơn khoảng 0,38 giây; WER so với câu chuẩn không kém đi | Giữ |
+
 ## Rủi ro
 
 | Rủi ro | Cách xử lý |

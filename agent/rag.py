@@ -1,7 +1,8 @@
-"""Tìm đoạn tài liệu liên quan bằng embedding e5, chạy CPU."""
+"""Tìm đoạn tài liệu liên quan bằng embedding bge-m3, chạy CPU."""
 
 import hashlib
 import logging
+import os
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -9,13 +10,13 @@ from pathlib import Path
 
 import numpy as np
 import onnxruntime
-from tokenizers import Padding, Tokenizer, Truncation
+from tokenizers import Tokenizer, Truncation
 
 log = logging.getLogger("lrva")
 
 MAX_WORDS = 200
 LEAD_MAX = 80  # từ; câu dẫn dài hơn thì chỉ lặp lại phần đầu
-VERSION = "3"  # tăng khi đổi cách cắt đoạn hoặc model, để cache cũ bị bỏ
+VERSION = "4"  # tăng khi đổi cách cắt đoạn hoặc model, để cache cũ bị bỏ
 _SENTENCE = re.compile(r"(?<=[.!?])\s+")
 _NUMBER = re.compile(r"\d{1,2}[a-z]?\. ")  # số khoản ở đầu dòng, như "1. " hay "3a. "
 # Các bậc của văn bản luật, từ lớn tới nhỏ: khoản "1.", điểm "a)" hoặc gạch đầu dòng, rồi điểm con "a1)".
@@ -24,6 +25,7 @@ _HEADING = re.compile(r"^(#{1,6})\s+(.*)$")
 # Câu nối tiếp thường ngắn và mở đầu, hoặc có đại từ, trỏ về câu trước.
 _FOLLOW_UP = re.compile(r"^(thế|vậy|còn|rồi|nếu vậy|thì sao)\b|\b(nó|cái đó|cái này|chỗ đó|ở đó|cái nào)\b", re.I)
 FOLLOW_UP_WORDS = 10
+PAD, BATCH = 1, 8
 
 
 @dataclass(frozen=True)
@@ -127,27 +129,32 @@ def is_follow_up(question: str) -> bool:
 
 
 class Embedder:
-    def __init__(self, model_dir: Path, num_threads: int = 4) -> None:
+    def __init__(self, model_dir: Path, num_threads: int | None = None) -> None:
         options = onnxruntime.SessionOptions()
-        options.intra_op_num_threads = num_threads
+        options.intra_op_num_threads = num_threads or max(1, (os.cpu_count() or 2) // 2)
         self._session = onnxruntime.InferenceSession(
             str(model_dir / "model.onnx"), options, providers=["CPUExecutionProvider"])
         tokenizer = Tokenizer.from_file(str(model_dir / "tokenizer.json"))
-        tokenizer.truncation = Truncation(max_length=512)
-        tokenizer.padding = Padding(pad_id=1, pad_token="<pad>")
+        tokenizer.truncation = Truncation(max_length=1024)
         self._tokenizer = tokenizer.compile()
 
     def __call__(self, texts: Sequence[str]) -> np.ndarray:
-        out = []
-        for i in range(0, len(texts), 16):
-            encoded = self._tokenizer.encode_batch(list(texts[i : i + 16]))
-            ids = np.array([e.ids for e in encoded], np.int64)
-            mask = np.array([e.attention_mask for e in encoded], np.int64)
-            hidden = self._session.run(["last_hidden_state"], {
-                "input_ids": ids, "attention_mask": mask, "token_type_ids": np.zeros_like(ids)})[0]
-            mean = (hidden * mask[..., None]).sum(1) / mask.sum(1, keepdims=True)
-            out.append(mean / np.linalg.norm(mean, axis=1, keepdims=True))
-        return np.concatenate(out).astype(np.float32)
+        """Mỗi hàng là một vector đã chuẩn hóa. Gom các đoạn dài bằng nhau vào một lô để đỡ phải đệm."""
+        encoded = self._tokenizer.encode_batch(list(texts))
+        order = sorted(range(len(texts)), key=lambda i: len(encoded[i].ids))
+        out: np.ndarray | None = None
+        for start in range(0, len(order), BATCH):
+            batch = order[start : start + BATCH]
+            width = max(len(encoded[i].ids) for i in batch)
+            ids = np.full((len(batch), width), PAD, np.int64)
+            for row, i in enumerate(batch):
+                ids[row, : len(encoded[i].ids)] = encoded[i].ids
+            vectors = self._session.run(["sentence_embedding"], {
+                "input_ids": ids, "attention_mask": (ids != PAD).astype(np.int64)})[0]
+            if out is None:
+                out = np.empty((len(texts), vectors.shape[1]), np.float32)
+            out[batch] = vectors / np.linalg.norm(vectors, axis=1, keepdims=True)
+        return out
 
 
 class Rag:
@@ -169,7 +176,7 @@ class Rag:
         self._matrix = np.concatenate(vectors) if vectors else np.empty((0, 1), np.float32)
 
     def _cached(self, cache_dir: Path, passages: list[Passage]) -> np.ndarray:
-        texts = [f"passage: {p.content}" for p in passages]
+        texts = [p.content for p in passages]
         key = hashlib.sha256("\0".join([VERSION, *texts]).encode()).hexdigest()
         path = cache_dir / f"{key}.npy"
         if path.exists():
@@ -184,7 +191,7 @@ class Rag:
         if not self.passages:
             return []
         query = f"{previous} {question}" if previous and is_follow_up(question) else question
-        scores = self._matrix @ self._embed([f"query: {query}"])[0]
+        scores = self._matrix @ self._embed([query])[0]
         best = np.argsort(-scores)[: self._top_k]
         if scores[best[0]] < self._min_score:
             return []

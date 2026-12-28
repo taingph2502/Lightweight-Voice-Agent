@@ -6,6 +6,7 @@ from fakes import FakeLlm, FakeTts
 
 from agent.llm import LlmError
 from agent.pipeline import Timing, build_messages, heard_to_text, reply
+from agent.rag import Passage
 
 
 def run(llm, tts, cancel_after=None):
@@ -63,6 +64,11 @@ def test_cancel_closes_everything():
     run(llm, tts, cancel_after=0.1)
     assert llm.closed == 1
     assert tts.closed == len(tts.said)
+
+
+def test_best_passage_is_closest_to_the_question():
+    system = build_messages([], "c", [Passage("a.md", "", "nhất"), Passage("a.md", "", "nhì")])[0]["content"]
+    assert system.endswith("nhì\n\nnhất")
 
 
 def test_messages_and_numbers():

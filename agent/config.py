@@ -20,6 +20,7 @@ class VadConfig:
     model: Path
     threshold: float
     min_silence: float
+    early_silence: float
     min_speech: float
     max_speech: float
     pre_roll: float
