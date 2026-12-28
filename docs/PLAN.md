@@ -120,6 +120,17 @@ Mỗi ý được thử nhanh trước, chỉ giữ khi số liệu tốt lên. 
 
 Các lần thử trên dùng bộ câu hỏi đầu (85 câu một bước, 25 câu ngoài phạm vi, 20 câu nhiều bước). Sau đó bộ được mở rộng lên 170, 50 và 80 câu để chuẩn bị fine-tune, nên số trong báo cáo không so trực tiếp được với bảng này. Điều luật có trong trường `muc` của hai file câu hỏi được giữ riêng để đo, không dùng làm dữ liệu huấn luyện; các điều nhắc lại cùng nội dung ở văn bản khác cũng phải loại ra.
 
+**Dữ liệu fine-tune cho bản 1,7B:** `uv run python -m finetune.build` ghi 1.710 mẫu hội thoại vào `data/finetune/`, prompt giống hệt lúc chạy thật.
+
+| Loại | Số mẫu | Nguồn |
+|---|---|---|
+| Hỏi điều luật | 538 | 272 câu soạn từ các điều không dùng để đo, mỗi câu tối đa hai bản: viết đủ dấu câu và kiểu nhận dạng giọng nói |
+| Vùng lương | 220 | Sinh từ phụ lục Nghị định 399, trừ các tỉnh có trong bộ đánh giá |
+| Tính toán | 509 | 15 kiểu quy chế công ty hư cấu, số bốc ngẫu nhiên, đáp án do code tính |
+| Phải từ chối | 443 (26%) | Câu như trên nhưng đoạn chứa đáp án bị lấy đi, và 110 câu ngoài phạm vi |
+
+Câu hỏi và câu trả lời do Claude soạn, chưa có người duyệt. Test kiểm tra câu trích có thật trong điều luật, con số trong đáp án có trong đoạn nguồn, phép tính đúng và nguồn không trùng điều dành để đo. Phần còn lại mới được đọc theo mẫu ngẫu nhiên. Chưa huấn luyện model nào bằng dữ liệu này.
+
 ## Rủi ro
 
 | Rủi ro | Cách xử lý |
