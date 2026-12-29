@@ -331,28 +331,27 @@ Các bảng trong phần này do [eval/report.py](eval/report.py) ghi từ số 
 
 <!-- prettier-ignore-start -->
 <!-- ket-qua: eval/report.py ghi -->
+| Nhận dạng | VietNote int8 (đang dùng) | Zipformer-vi int8 |
+| --- | ---: | ---: |
+| WER, ViMedCSS test | 12,5% (11,9–13,1) | 18,1% (17,4–18,8) |
+| WER, ViMedCSS hard | 18,9% (17,7–20,2) | 22,9% (21,5–24,4) |
+| WER, FLEURS vi | 6,7% (6,1–7,4) | 6,6% (6,0–7,1) |
+| Đúng thuật ngữ tiếng Anh, ViMedCSS test | 71,1% (68,8–73,4) | 25,3% (23,2–27,4) |
+| Đúng thuật ngữ tiếng Anh, ViMedCSS hard | 25,1% (21,9–28,1) | 18,7% (16,0–21,6) |
 
-| Nhận dạng                               | VietNote int8 (đang dùng) | Zipformer-vi int8 |
-| --------------------------------------- | ------------------------: | ----------------: |
-| WER, ViMedCSS test                      |         12,5% (11,9–13,1) | 18,1% (17,4–18,8) |
-| WER, ViMedCSS hard                      |         18,9% (17,7–20,2) | 22,9% (21,5–24,4) |
-| WER, FLEURS vi                          |            6,7% (6,1–7,4) |    6,6% (6,0–7,1) |
-| Đúng thuật ngữ tiếng Anh, ViMedCSS test |         71,1% (68,8–73,4) | 25,3% (23,2–27,4) |
-| Đúng thuật ngữ tiếng Anh, ViMedCSS hard |         25,1% (21,9–28,1) | 18,7% (16,0–21,6) |
+| Từ lúc ngừng nói tới tiếng đầu tiên | p50 | p95 |
+| --- | ---: | ---: |
+| Nhanh | 1,11 giây | 1,29 giây |
+| Chậm | 2,75 giây | 3,59 giây |
 
-| Từ lúc ngừng nói tới tiếng đầu tiên |       p50 |       p95 |
-| ----------------------------------- | --------: | --------: |
-| Nhanh                               | 1,11 giây | 1,29 giây |
-| Chậm                                | 2,75 giây | 3,59 giây |
-
-| Trả lời theo quy định lao động |              Đúng | Từ chối đúng câu ngoài phạm vi | Đúng câu nhiều bước |
-| ------------------------------ | ----------------: | -----------------------------: | ------------------: |
-| Nhanh                          | 80,6% (74,7–86,5) |              80,0% (68,0–90,0) |    15,0% (7,5–22,5) |
-| Chậm                           | 92,4% (88,2–95,9) |             94,0% (86,0–100,0) |   41,2% (30,0–52,5) |
+| Trả lời theo quy định lao động | Đúng | Từ chối đúng câu ngoài phạm vi | Đúng câu nhiều bước |
+| --- | ---: | ---: | ---: |
+| Nhanh | 80,6% (74,7–86,5) | 80,0% (68,0–90,0) | 15,0% (7,5–22,5) |
+| Chậm | 92,4% (88,2–95,9) | 94,0% (86,0–100,0) | 41,2% (30,0–52,5) |
 
 - Tiếng ồn quán ăn ở SNR 5 dB làm WER đổi +7,1 (+5,7 đến +8,4) điểm %.
 - Ngưỡng im lặng 0,7 giây cắt ngang 3,0% (1,3–5,0) câu ngắn.
-  <!-- het-ket-qua -->
+<!-- het-ket-qua -->
   <!-- prettier-ignore-end -->
 
 ![Độ trễ trung bình theo từng khâu của hai chế độ](eval/results/latency.png)
